@@ -1,0 +1,15 @@
+version: '3.8'
+
+services:
+  backend:
+    command: npm run start:prod
+    restart: always
+
+  web:
+    # In production, web is fully compiled static HTML/JS served by Nginx,
+    # so we could build it and copy it or serve it.
+    restart: always
+
+  vision-ai:
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
+    restart: always

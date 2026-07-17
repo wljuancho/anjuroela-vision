@@ -1,0 +1,74 @@
+# Dependency directories
+node_modules/
+jspm_packages/
+web_modules/
+.npm/
+.pnpm-store/
+.yarn/
+
+# Build outputs
+dist/
+build/
+out/
+.next/
+bin/
+obj/
+*.exe
+*.dll
+*.so
+*.dylib
+*.class
+*.pyc
+__pycache__/
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# Flutter specific
+.dart_tool/
+.packages
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+android/app/build/
+ios/Flutter/Generated.xcconfig
+flutter_export_environment.sh
+
+# IDEs and editors
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+.DS_Store
+
+# Environment variables
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Databases and storage local files
+data/
+pgdata/
+redisdata/
+miniodata/
+
+# YOLO/FastReID/OCR weights and datasets
+*.weights
+*.pt
+*.onnx
+*.engine
+datasets/
+weights/
+models/*.pt
+
+# OS specific files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
