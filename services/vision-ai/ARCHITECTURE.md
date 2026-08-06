@@ -13,12 +13,24 @@ services/vision-ai/
 │   ├── core/          # Domain Kernel (innermost ring)
 │   │   ├── entities.py     # BaseEntity, BaseValueObject, AggregateRoot
 │   │   └── interfaces.py   # DomainEvent, Repository[T], UnitOfWork
+│   ├── runtime/       # AI engine infrastructure runtime
+│   │   ├── container.py     # Dependency injection container
+│   │   ├── engine_registry.py # Engine registry (type + id resolution)
+│   │   ├── event_bus.py     # In-process pub/sub event bus
+│   │   ├── command_bus.py   # In-process command dispatch bus
+│   │   ├── lifecycle.py     # Engine initialize/start/stop coordinator
+│   │   └── exceptions.py    # Typed infrastructure errors
+│   ├── pipelines/     # Pipeline orchestration runtime
+│   │   ├── context.py       # PipelineStep protocol, PipelineContext
+│   │   ├── builder.py       # PipelineBuilder -> PipelineDefinition
+│   │   ├── registry.py      # Named pipeline registration/resolution
+│   │   ├── manager.py       # Sequential execution, cancellation, status
+│   │   └── exceptions.py    # Typed pipeline errors
 │   ├── api/           # Inbound Adapters (HTTP layer)
 │   │   ├── interfaces.py   # MiddlewareFactory, DependencyProvider
 │   │   ├── router_factory.py
 │   │   └── schemas.py      # Request/Response schemas
 │   ├── models/        # (reserved for future AI models)
-│   ├── pipelines/     # (reserved for future AI pipelines)
 │   ├── services/      # (reserved for future domain services)
 │   └── main.py        # Application entry point (untouched)
 ├── config/            # Configuration (outer ring)
@@ -27,7 +39,9 @@ services/vision-ai/
 ├── shared/            # Shared Kernel (cross-cutting)
 │   ├── dto.py         # RequestDTO, ResponseDTO, ErrorDTO
 │   ├── exceptions.py  # VisionAIError hierarchy
-│   ├── ports.py       # StoragePort, CachePort, MessageBrokerPort
+│   ├── ports.py       # Port protocols: Storage, MessageBroker, Cache,
+│   │                  #   ComputeRuntime, Vision, Logging, Telemetry,
+│   │                  #   Metrics, HealthCheck
 │   └── result.py      # Result[T, E] monad
 ├── tests/             # Test Infrastructure
 │   ├── client.py      # create_test_client
@@ -66,8 +80,36 @@ Inner layers must never import from outer layers.
 | `app/core/` | Nothing | Entities, VOs, domain events, repository protocols |
 | `shared/` | Nothing | DTOs, Result, exceptions, port protocols |
 | `config/` | Nothing | Settings classes, factory protocol |
+| `app/runtime/` | `core/`, `shared/` | DI container, engine registry, event/command buses, lifecycle coordinator |
+| `app/pipelines/` | `app/runtime/`, `core/`, `shared/` | Step protocol, context, builder, registry, manager |
 | `app/api/` | `core/`, `shared/` | Routers, schemas, middleware, DI |
 | `tests/` | All (for testing) | Fixtures, mocks, test client |
+
+## Runtime and Pipeline Orchestration
+
+The AI engine infrastructure is a protocol-driven runtime that connects the
+engines without coupling them to each other or to concrete backends.
+
+- **`app/runtime/`** wires engines and services through abstractions:
+  `Container` (lazy singleton DI, factories receive the container),
+  `EngineRegistry` (register by engine type + unique id, resolve by type or
+  id, validated against the known engine contract set), `EventBus` (async
+  pub/sub with handler isolation and observability records), `CommandBus`
+  (single-handler dispatch with typed not-found errors and records), and
+  `LifecycleCoordinator` (initialize/start/stop across all engines,
+  aggregating per-engine failures and stopping in reverse start order).
+- **`app/pipelines/`** orchestrates engine steps declaratively:
+  `PipelineStep` protocol (name + `async run(ctx)`), `PipelineContext`
+  (correlation id, shared key/value state, cancellation), `PipelineBuilder`
+  (ordered, validated definitions), `PipelineRegistry` (register/resolve by
+  name), and `PipelineManager` (sequential execution on a fresh context,
+  abort on first step failure, `stop()` cancellation, idle/running status).
+- **Integration ports** in `shared/ports.py` are interface-only contracts for
+  future backends (`ComputeRuntimePort`, `VisionPort`, `LoggingPort`,
+  `TelemetryPort`, `MetricsPort`, `HealthCheckPort`, plus the existing
+  `StoragePort`, `MessageBrokerPort`, `CachePort`). No concrete backend
+  library is imported by the ports; adapters will be the only place that maps
+  them to a backend.
 
 ## Design Principles
 
