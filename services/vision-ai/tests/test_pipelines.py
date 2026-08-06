@@ -18,6 +18,8 @@ from app.pipelines.exceptions import (
 from app.pipelines.manager import PipelineManager, PipelineStatus
 from app.pipelines.registry import PipelineRegistry
 
+pytestmark = pytest.mark.integration
+
 
 class FunctionStep:
     """Minimal step satisfying the PipelineStep protocol."""

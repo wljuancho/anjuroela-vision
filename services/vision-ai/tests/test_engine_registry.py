@@ -7,6 +7,8 @@ import pytest
 from app.runtime.engine_registry import EngineRegistry, KNOWN_ENGINE_TYPES
 from app.runtime.exceptions import EngineNotFoundError, EngineRegistrationError
 
+pytestmark = pytest.mark.unit
+
 
 class FakeEngine:
     def __init__(self, engine_id: str) -> None:

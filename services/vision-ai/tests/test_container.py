@@ -9,6 +9,8 @@ import pytest
 from app.runtime.container import Container
 from app.runtime.exceptions import CircularDependencyError, ContainerResolutionError
 
+pytestmark = pytest.mark.unit
+
 
 class ServiceProtocol(Protocol):
     def greet(self) -> str: ...

@@ -9,6 +9,8 @@ import pytest
 
 from app.runtime.event_bus import EventBus
 
+pytestmark = pytest.mark.unit
+
 
 @dataclass(frozen=True)
 class EngineStarted:

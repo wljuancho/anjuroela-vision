@@ -10,6 +10,8 @@ import pytest
 from app.runtime.command_bus import CommandBus
 from app.runtime.exceptions import CommandNotFoundError
 
+pytestmark = pytest.mark.unit
+
 
 @dataclass(frozen=True)
 class RunDetection:

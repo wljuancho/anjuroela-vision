@@ -10,6 +10,8 @@ from app.runtime.engine_registry import EngineRegistry
 from app.runtime.exceptions import EngineLifecycleError
 from app.runtime.lifecycle import LifecycleCoordinator
 
+pytestmark = pytest.mark.unit
+
 
 class FakeEngine:
     def __init__(self, engine_id: str, engine_type: str, record: List[Tuple[str, str]]) -> None:

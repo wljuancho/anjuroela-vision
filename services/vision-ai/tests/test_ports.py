@@ -12,7 +12,11 @@ import inspect
 import re
 import sys
 
+import pytest
+
 import shared.ports as ports
+
+pytestmark = pytest.mark.unit
 
 # Concrete backend libraries that must never be imported by the ports module.
 CONCRETE_BACKENDS = (
