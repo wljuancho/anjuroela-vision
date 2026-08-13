@@ -314,10 +314,10 @@ La IA **nunca reemplaza al supervisor**: la decisión final es **siempre humana*
 ## 15. Responsabilidades del Sistema
 
 - **Importar el Excel** del ERP y crear la devolución.
-- Conservar el **video como evidencia** de cada validación.
+- Conservar el **video oficial como evidencia** de cada validación; mantener los **intentos temporales de grabación solo mientras la sesión está activa** (archivos locales/temporales).
 - **Registrar toda validación** y **auditar toda modificación**.
-- **Generar el consolidado** y mantener la trazabilidad (lo esperado vs lo detectado).
-- Soportar **operación offline** y **sincronizar** cuando haya conexión.
+- **Generar el consolidado** y mantener la trazabilidad (lo esperado vs lo detectado), conservando el **resultado temporal de IA** y el **consolidado final aprobado** con su historial de corrección.
+- Soportar **operación offline** y **sincronizar** cuando haya conexión, sin sobrescribir la decisión final del supervisor.
 - Gestionar **usuarios, roles y permisos**.
 - Proveer **estadísticas, videos y auditorías** al administrador.
 

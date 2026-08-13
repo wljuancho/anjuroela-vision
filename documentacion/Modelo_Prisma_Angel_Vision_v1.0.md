@@ -3,11 +3,12 @@
 | Campo | Valor |
 | --- | --- |
 | **Documento** | Modelo Prisma Angel Vision |
-| **Versión** | v1.0 |
+| **Versión** | v1.1 |
 | **Estado** | Aprobado |
 | **Fuentes** | `angel_vision.drawio.html` (ER de 26 tablas), `Dominio_del_Negocio_Angel_Vision_v1.0.md`, `apps/backend/prisma/schema.prisma` |
 | **Tecnología** | Prisma 5 + PostgreSQL 15 |
-| **Última actualización** | 2026-08-06 |
+| **Última actualización** | 2026-08-13 |
+| **Historial** | v1.0 (2026-08-06): documento canónico inicial. v1.1 (2026-08-13): alineación con el dominio v1.1 (intentos temporales de grabación como artefactos locales sin persistir, video oficial único por sesión sin complejidad innecesaria, offline-first y sincronización que no sobrescribe la decisión final del supervisor). |
 
 ---
 
@@ -254,6 +255,7 @@ Convención: una fila está activa cuando `deletedAt IS NULL`. El borrado nunca 
 - **IDs generados en cliente**: todas las PK son CUID (`@default(cuid())`), generables offline en el dispositivo móvil sin depender del servidor.
 - **Timestamps en cliente**: `createdAt`/`updatedAt` los fija el dispositivo (protocolo `RFC 3339`) y el servidor los acepta como autoritativos para LWW.
 - **Almacén local del móvil**: la app Flutter persiste una copia local (Hive/SQLite) del subconjunto de catálogos y de sus operaciones pendientes.
+- **Intentos temporales de grabación**: durante la sesión, los intentos de video que el supervisor descarta se conservan solo como **artefactos locales temporales** del dispositivo (reemplazables) y **no se persisten** como videos; solo el video oficial seleccionado al finalizar se sincroniza como evidencia.
 - **Catálogos sincronizables**: `Categoria`, `Producto`, `Presentacion`, `UnidadMedida`, `Referencia`, `Vehiculo`, `ModeloIA` se descargan al dispositivo (con `deletedAt` para aplicar tombstones).
 - **Creación offline**: el supervisor puede iniciar una validación sin conexión; las operaciones se encolan localmente y se publican al recuperar red.
 
@@ -263,8 +265,9 @@ Convención: una fila está activa cuando `deletedAt IS NULL`. El borrado nunca 
 2. **Pull primero, push después**: al reconectar, el dispositivo (a) descarga catálogos/tombstones nuevos, (b) sube sus operaciones pendientes.
 3. **Resolución de conflictos — LWW**: para campos no críticos se aplica último-escritor-gana comparando `updatedAt`.
 4. **Conflictos de cantidades**: si dos dispositivos editan la misma cantidad, la operación pasa a estado `CONFLICTO` y **se resuelve con confirmación del supervisor** (registrando el resultado en `HistorialCorreccion`); nunca se resuelve automáticamente.
-5. **Tombstones**: los borrados lógicos (`deletedAt`) se replican como tombstones para no resucitar registros borrados.
-6. **Reintentos**: `Sincronizacion.intentos` y `ultimoError` permiten reprocesar; tras `N` intentos fallidos el estado pasa a `FALLIDO` y requiere revisión.
+5. **No sobrescritura de la decisión humana**: la sincronización **no sobrescribe la decisión final del supervisor**; los datos locales de la IA nunca reemplazan un consolidado aprobado y el conflicto queda registrado con trazabilidad.
+6. **Tombstones**: los borrados lógicos (`deletedAt`) se replican como tombstones para no resucitar registros borrados.
+7. **Reintentos**: `Sincronizacion.intentos` y `ultimoError` permiten reprocesar; tras `N` intentos fallidos el estado pasa a `FALLIDO` y requiere revisión.
 
 ## 14. Modelo Prisma completo
 
@@ -1004,7 +1007,7 @@ model Configuracion {
 ### Validación de Devoluciones
 - **`validacion`** (`Validacion`): proceso de validación de una devolución por un supervisor, con estado y fechas.
 - **`sesion_validacion`** (`SesionValidacion`): sesión de grabación/validación con fechas y estado.
-- **`video`** (`Video`): evidencia oficial; **un único video por sesión** (`@@unique([sesionId])`), con metadatos (fps, resolución, peso, duración en segundos).
+- **`video`** (`Video`): evidencia oficial; **un único video por sesión** (`@@unique([sesionId])`), con metadatos (fps, resolución, peso, duración en segundos). Los **intentos temporales** de grabación que el supervisor descarta se mantienen solo como archivos locales del dispositivo durante la sesión y no requieren persistencia en BD (no se agregan tablas ni campos para representarlos).
 - **`zona_conteo`** (`ZonaConteo`): zonas del recorrido para la memoria espacial de la IA; únicas por sesión+numero.
 - **`consolidado`** (`Consolidado`): resultado de la validación (temporal→final), con versión y control de edición.
 - **`detalle_consolidado`** (`DetalleConsolidado`): líneas esperado/detectado/aprobado por referencia.
@@ -1036,7 +1039,7 @@ model Configuracion {
 | D7 | **CHECK constraints en SQL** | Solo validación de aplicación | La integridad debe vivir en la BD; Prisma no expresa CHECK en el schema. |
 | D8 | **Soft delete con tombstones** | Borrado físico | Preserva evidencia, auditoría y sincronización; el borrado físico rompería FKs históricos. |
 | D9 | **Sync LWW + cola + confirmación humana** | CRDTs | CRDTs es sobreingeniería para este dominio; la confirmación del supervisor es una regla de negocio irrenunciable. |
-| D10 | **`@@unique([sesionId])` en `video`** | Permitir varios videos | Regla de negocio: solo existe un video oficial por sesión. |
+| D10 | **`@@unique([sesionId])` en `video`** | Permitir varios videos; modelar los intentos temporales como entidad | Regla de negocio: solo existe un **video oficial** por sesión. Los intentos temporales se manejan como artefactos locales temporales del dispositivo durante la sesión, sin persistir entidades ni campos adicionales (no se agrega complejidad innecesaria). |
 
 ### Decisión sobre los "conteos derivados"
 `resultado_ia.productos_detectados` / `productos_no_detectados` (conteos) se eliminan por ser derivables de `producto_detectado` y `producto_no_registrado` (3FN). Si en el futuro se necesitan como materialización por rendimiento, se calcularían con vistas o índices, sin cambiar el modelo.

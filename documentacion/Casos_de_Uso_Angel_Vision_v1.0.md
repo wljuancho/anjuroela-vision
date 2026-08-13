@@ -3,10 +3,11 @@
 | Campo | Valor |
 | --- | --- |
 | **Documento** | Casos de Uso Angel Vision |
-| **Versión** | v1.0 |
+| **Versión** | v1.1 |
 | **Estado** | Aprobado |
 | **Fuentes** | `Dominio_del_Negocio_Angel_Vision_v1.0.md`, `Modelo_Prisma_Angel_Vision_v1.0.md`, `Angel_Vision_Arquitectura_Funcional_IA_v1.0.docx`, `angel_vision.drawio.html` |
-| **Última actualización** | 2026-08-12 |
+| **Última actualización** | 2026-08-13 |
+| **Historial** | v1.0 (2026-08-12): documento canónico inicial. v1.1 (2026-08-13): alineación con el dominio v1.1 (reintentos de grabación y video oficial único en UC-07, la IA nunca decide en ningún caso de uso, resultado temporal de IA vs consolidado final separados, inferencia controlada, pacas vs unidades y offline-first sin sobrescritura). |
 
 ---
 
@@ -40,6 +41,7 @@ El alcance cubre **todos los casos de uso del sistema** a lo largo del ciclo de 
 - La IA **nunca modifica los datos finales** de la devolución; únicamente genera evidencia y recomendaciones.
 - El sistema **funciona sin conexión (offline-first)** y sincroniza cuando vuelve la conectividad.
 - Toda validación queda respaldada por **evidencia en video** y toda modificación queda **auditada**.
+- La grabación permite **intentos temporales** durante la sesión, pero cada sesión finalizada conserva **un único video oficial** como evidencia.
 
 ## 2. Actores del sistema
 
@@ -49,7 +51,7 @@ El alcance cubre **todos los casos de uso del sistema** a lo largo del ciclo de 
 | **Supervisor** | Humano | Selecciona la devolución, inicia/finaliza la validación y la grabación, recorre el vehículo guiado por la IA, revisa y ajusta el consolidado y toma la **decisión final**. |
 | **Administrador** | Humano | Consulta estadísticas, videos y auditorías; administra usuarios, roles, permisos, catálogos, vehículos, configuración y entrenamiento de modelos IA. |
 | **Sistema** | No humano | Importa el Excel, crea la devolución, guarda el video como evidencia, registra auditoría, genera el consolidado y mantiene la trazabilidad. |
-| **Microservicio IA** | No humano | Detecta referencias, diferencia presentaciones/pacas/unidades, detecta productos no esperados y desconocidos, mantiene memoria espacial, guía al supervisor y genera sugerencias y consolidado temporal. **Solo sugiere, nunca decide.** |
+| **Microservicio IA** | No humano | Detecta referencias, diferencia presentaciones/pacas/unidades, detecta productos no esperados y desconocidos, mantiene memoria espacial temporal (solo durante la validación en curso), guía al supervisor y genera sugerencias y resultado temporal de IA. **Solo sugiere, nunca decide.** |
 
 ## 3. Nota de equivalencia terminológica
 
@@ -337,38 +339,40 @@ Cada caso de uso del catálogo se documenta con los **16 atributos** siguientes:
 
 | Campo | Descripción |
 | --- | --- |
-| **Objetivo** | Grabar la validación física con la cámara móvil como **evidencia oficial** mientras la IA analiza en tiempo real. |
+| **Objetivo** | Grabar la validación física con la cámara móvil como **evidencia oficial** mientras la IA analiza en tiempo real, pudiendo el supervisor realizar **intentos temporales de grabación** y conservando un **único video oficial** al finalizar. |
 | **Actor principal** | Supervisor. |
 | **Actores secundarios** | Sistema, Microservicio IA. |
 | **Precondiciones** | La validación está En validación (UC-06) y la cámara tiene permisos concedidos. |
-| **Postcondiciones** | Se inicia y finaliza la grabación; el video oficial se conserva asociado a la sesión (`video`); la sesión pasa a estado de procesamiento. |
+| **Postcondiciones** | Se inicia y finaliza la grabación; el supervisor puede repetirla (los intentos anteriores quedan como archivos temporales); solo el intento seleccionado se conserva como **video oficial** asociado a la sesión (`video`); la sesión pasa a estado de procesamiento. |
 | **Eventos generados** | `SesionIniciada`, `SesionFinalizada`, `VideoGuardado`. |
 | **Tablas involucradas** | `sesion_validacion`, `video`, `validacion`, `zona_conteo`, `evento`. |
 | **Servicios involucrados** | `VisionService`, `VideoService` (evidencia), `AuditService`. |
 | **Módulos involucrados** | Backend: `vision`. Móvil: `camera`. IA: `pipelines` (ingesta de frames). |
 | **API involucrada** | `POST /api/v1/vision/sessions/:id/video/start`, `.../video/stop`, `.../video/upload`. |
 | **Pantallas involucradas** | Móvil: `camera/CameraScreen`. |
-| **Respuesta esperada** | Video grabado y guardado como evidencia oficial de la sesión; se confirma su ruta y duración. |
+| **Respuesta esperada** | Video oficial grabado y guardado como evidencia de la sesión (un único video por sesión); se confirma su ruta y duración. |
 
 **Flujo principal**
 1. El Supervisor inicia la grabación en la pantalla de cámara.
-2. El sistema crea la sesión de grabación y comienza a capturar frames hacia la IA.
+2. El sistema crea el intento de grabación y comienza a capturar frames hacia la IA.
 3. La IA analiza en tiempo real mientras el Supervisor recorre el vehículo.
 4. El Supervisor finaliza la grabación al terminar el recorrido.
-5. El sistema guarda el video como evidencia (`VideoGuardado`) y cierra la sesión de captura.
+5. El sistema conserva el intento final como **video oficial** (`VideoGuardado`), guarda la evidencia y cierra la sesión de captura.
 
 **Flujos alternativos**
-- FA1: **Grabación interrumpida**: ante cierre de app o caída de la sesión, el sistema guarda el fragmento grabado y ofrece continuar/retomar.
-- FA2: **Sin espacio de almacenamiento**: el sistema advierte y sugiere liberar espacio antes de continuar.
+- FA1: **Reintento de grabación**: el Supervisor detiene la grabación y vuelve a grabar; el intento anterior queda como archivo temporal reemplazable y **no se convierte en video oficial**; al finalizar solo se conserva el intento seleccionado.
+- FA2: **Grabación interrumpida**: ante cierre de app o caída de la sesión, el sistema conserva el fragmento grabado como intento temporal y ofrece continuar o repetir la grabación.
+- FA3: **Sin espacio de almacenamiento**: el sistema advierte y sugiere liberar espacio antes de continuar.
 
 **Errores**
 - E1: Permiso de cámara denegado → "Se requiere acceso a la cámara".
 - E2: Fallo de escritura de video → "No se pudo guardar el video; reintente".
 - E3: Sesión no válida → "La sesión de validación no está activa".
+- E4: Ya existe un video oficial → "La sesión ya tiene un video oficial; no puede persistirse otro".
 
 **Reglas de negocio**
 - R1: El video se conserva como evidencia de toda validación.
-- R2: Solo existe un video oficial por sesión de validación.
+- R2: Solo existe **un video oficial por sesión** de validación; los intentos temporales no se convierten en videos oficiales.
 - R3: Durante `Procesando`, la IA solo sugiere; la decisión final es del Supervisor.
 
 ---
@@ -400,8 +404,8 @@ Cada caso de uso del catálogo se documenta con los **16 atributos** siguientes:
 
 **Flujos alternativos**
 - FA1: **Baja confianza**: los objetos con confianza insuficiente se marcan en amarillo para revisión.
-- FA2: **Estimación controlada**: cantidades ocultas en pilas homogéneas se estiman solo con evidencia visual suficiente y nivel de confianza.
-- FA3: **Sin conectividad**: el procesamiento se ejecuta en el dispositivo (on-device) y el resultado se sincroniza después.
+- FA2: **Inferencia controlada**: cantidades ocultas en pilas homogéneas se estiman solo con evidencia visual suficiente, con nivel de confianza y explicación; si la confianza es insuficiente la IA solicita una mejor vista y nunca presenta la estimación como cantidad confirmada.
+- FA3: **Sin conectividad**: el procesamiento se ejecuta en el dispositivo (on-device) y el resultado se sincroniza después sin sobrescribir la decisión final del supervisor.
 
 **Errores**
 - E1: Frame corrupto o fuera de orden → se descarta y continúa el procesamiento.
@@ -411,7 +415,8 @@ Cada caso de uso del catálogo se documenta con los **16 atributos** siguientes:
 **Reglas de negocio**
 - R1: La IA nunca decide: solo sugiere y genera evidencia.
 - R2: Las estimaciones llevan nivel de confianza y solicitan confirmación cuando es insuficiente.
-- R3: El mapa espacial existe solo durante la validación y se elimina al finalizar.
+- R3: La memoria espacial existe solo durante la validación en curso y se elimina al finalizar; el conocimiento permanente proviene del catálogo y del entrenamiento.
+- R4: La IA produce un **resultado temporal de IA** separado del consolidado final; nunca agrega productos ni aprueba cantidades.
 
 ---
 
@@ -441,8 +446,9 @@ Cada caso de uso del catálogo se documenta con los **16 atributos** siguientes:
 
 **Flujos alternativos**
 - FA1: **Paca abierta**: se cuentan las unidades visibles y el resultado se marca para confirmación si la confianza es baja.
-- FA2: **Referencia desconocida**: el objeto se marca como "posible referencia desconocida" para revisión manual.
-- FA3: **Producto ya contado**: se marca en rojo y no se vuelve a contar.
+- FA2: **Paca modificada o mixta**: si el plástico está modificado, contiene menos unidades de las esperadas o unidades de diferentes referencias, se analizan los productos individualmente y **no se asume una paca**.
+- FA3: **Referencia desconocida**: el objeto se marca como "posible referencia desconocida" para revisión manual.
+- FA4: **Producto ya contado**: se marca en rojo y no se vuelve a contar.
 
 **Errores**
 - E1: Sin modelo disponible → "El modelo de detección no está disponible".
@@ -450,7 +456,8 @@ Cada caso de uso del catálogo se documenta con los **16 atributos** siguientes:
 
 **Reglas de negocio**
 - R1: La IA solo sugiere; toda estimación con baja confianza requiere confirmación.
-- R2: El conteo evita dobles por memoria espacial (mapa temporal de la validación).
+- R2: El conteo evita dobles por memoria espacial (temporal, solo durante la validación).
+- R3: Los productos no esperados y las referencias desconocidas **no se agregan automáticamente** al consolidado; requieren decisión del supervisor.
 
 ---
 
@@ -572,11 +579,11 @@ Cada caso de uso del catálogo se documenta con los **16 atributos** siguientes:
 
 | Campo | Descripción |
 | --- | --- |
-| **Objetivo** | Generar y guardar el consolidado de la validación con las cantidades esperadas por referencia. |
+| **Objetivo** | Generar y guardar el consolidado de la validación con las cantidades por referencia, separando el **resultado temporal de IA** (sugerencia) del **consolidado final** aprobado por el supervisor. |
 | **Actor principal** | Sistema (con base en la sugerencia de la IA). |
 | **Actores secundarios** | Supervisor, Microservicio IA. |
 | **Precondiciones** | La grabación finalizó (UC-07) y existe el resultado de la comparación (UC-10). |
-| **Postcondiciones** | Se crea/actualiza el `consolidado` con sus `detalle_consolidado` (estado temporal o final). |
+| **Postcondiciones** | Se crea/actualiza el `consolidado` con sus `detalle_consolidado` (estado temporal); el resultado temporal de IA queda diferenciado y la versión final solo la aprueba el supervisor. |
 | **Eventos generados** | `ConsolidadoGenerado`. |
 | **Tablas involucradas** | `consolidado`, `detalle_consolidado`, `validacion`, `Referencia`, `evento`. |
 | **Servicios involucrados** | `ReturnsService`, `VisionService`, `AuditService`. |
@@ -601,7 +608,8 @@ Cada caso de uso del catálogo se documenta con los **16 atributos** siguientes:
 
 **Reglas de negocio**
 - R1: El consolidado puede ser temporal o final; solo el Supervisor lo finaliza.
-- R2: La IA genera sugerencia; el consolidado final refleja la decisión humana.
+- R2: La IA genera el **resultado temporal** (sugerencia); el **consolidado final** refleja la decisión humana.
+- R3: Mientras la validación no esté finalizada se conservan el valor de IA y, si existe modificación provisional, ambos valores hasta la finalización.
 
 ---
 
@@ -677,6 +685,8 @@ Cada caso de uso del catálogo se documenta con los **16 atributos** siguientes:
 **Reglas de negocio**
 - R1: El sistema funciona offline-first y sincroniza al recuperar Internet.
 - R2: La transición Finalizada → Sincronizada se dispara con la sincronización.
+- R3: La sincronización **no sobrescribe la decisión final del supervisor**: los datos locales de la IA nunca reemplazan un consolidado aprobado; el conflicto queda registrado con trazabilidad.
+- R4: Solo el **video oficial** de la sesión se sincroniza como evidencia; los intentos temporales de grabación no se suben como videos oficiales.
 
 ---
 

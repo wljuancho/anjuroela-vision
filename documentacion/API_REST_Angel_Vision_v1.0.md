@@ -3,11 +3,12 @@
 | Campo | Valor |
 | --- | --- |
 | **Documento** | API REST Angel Vision |
-| **Versión** | v1.0 |
+| **Versión** | v1.1 |
 | **Estado** | Aprobado |
 | **Fuentes** | `Dominio_del_Negocio_Angel_Vision_v1.0.md`, `Casos_de_Uso_Angel_Vision_v1.0.md`, `Modelo_Prisma_Angel_Vision_v1.0.md`, `angel_vision.drawio.html`, `ARCHITECTURE.md` |
 | **Tecnología** | REST + NestJS + OpenAPI 3 + Swagger + JWT |
-| **Última actualización** | 2026-08-12 |
+| **Última actualización** | 2026-08-13 |
+| **Historial** | v1.0 (2026-08-12): documento canónico inicial. v1.1 (2026-08-13): alineación con el dominio v1.1 (intentos temporales de grabación reemplazables con un único video oficial por sesión que se sube al finalizar, resultado temporal de IA vs consolidado final en la API, sincronización que no sobrescribe la decisión final del supervisor, ningún endpoint permite que la IA decida). |
 
 ---
 
@@ -22,7 +23,9 @@ El alcance cubre **todos los módulos de la API** a lo largo del ciclo de vida d
 - Angel Vision **no reemplaza al ERP**: las devoluciones provienen exclusivamente del ERP vía Excel.
 - El sistema **no toma decisiones finales**: la IA analiza y sugiere; el supervisor siempre tiene la última decisión.
 - La IA **nunca modifica los datos finales** de la devolución; únicamente genera evidencia y recomendaciones.
-- El sistema **funciona sin conexión (offline-first)** y sincroniza cuando vuelve la conectividad.
+- La IA produce un **resultado temporal**; el **consolidado final** siempre lo aprueba el supervisor.
+- Durante la validación pueden existir **varios intentos temporales de grabación** (reemplazables); al finalizar solo existe **un video oficial por sesión**, que es el que se sube y se conserva como evidencia.
+- El sistema **funciona sin conexión (offline-first)** y sincroniza cuando vuelve la conectividad; la sincronización **nunca sobrescribe la decisión final del supervisor**.
 - Toda validación queda respaldada por **evidencia en video** y toda modificación queda **auditada**.
 
 ## 2. Actores y roles
@@ -314,12 +317,12 @@ Reglas de importación: el Excel es **temporal** (no queda como fuente persisten
 | # | Método | Ruta | Descripción | Request | Response | Errores | Permisos | Validaciones | Entidad | Caso de uso |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 61 | GET | `/validations/:id/consolidado` | Consulta el consolidado (temporal o final). | Path: `id` | `200` `{consolidado, lineas[]}` con esperado/detectado/aprobado | `401`, `403`, `404` | AUTH (SUP solo asignadas) | — | Consolidado, DetalleConsolidado | UC-13 |
-| 62 | POST | `/validations/:id/consolidado` | Genera la propuesta de consolidado a partir del resultado IA (sugerencia). | Body: `{observacion?}` | `201` consolidado `TEMPORAL` | `400`, `401`, `403`, `404`, `409` ya existe final | SUP (asignado) | Requiere `resultado_ia` de la sesión; no sobreescribe un consolidado `FINAL` | Consolidado, DetalleConsolidado | UC-13 |
+| 62 | POST | `/validations/:id/consolidado` | Genera la propuesta de consolidado a partir del **resultado temporal** de la IA (sugerencia). | Body: `{observacion?}` | `201` consolidado `TEMPORAL` | `400`, `401`, `403`, `404`, `409` ya existe final | SUP (asignado) | Requiere `resultado_ia` de la sesión; no sobreescribe un consolidado `FINAL` | Consolidado, DetalleConsolidado | UC-13 |
 | 63 | PATCH | `/consolidado/lines/:lineId` | Corrección manual del supervisor (cantidades). | Body: `{aprobadoPacas?, aprobadoUnidades?, motivo}` | `200` línea actualizada | `400`, `401`, `403`, `404`, `409` consolidado final | SUP (asignado) | Cantidades ≥ 0, `motivo` obligatorio; registra `historial_correcion` con original/modificado | DetalleConsolidado, HistorialCorreccion, Evento | UC-12 |
 | 64 | GET | `/consolidado/lines/:lineId/corrections` | Historial de correcciones de una línea. | Path: `lineId`; Query: `page`, `limit`, `sort` | `200` paginado | `401`, `403`, `404` | AUTH (SUP asignado, ADMIN) | — | HistorialCorreccion | UC-12, UC-21 |
 | 65 | POST | `/consolidado/:id/finalize` | Marca el consolidado como definitivo (decisión final). | Body: `{}` | `200` consolidado `FINAL` con `version` y `finalizadoPor` | `400`, `401`, `403`, `404`, `409` ya final | SUP (asignado) | Solo `TEMPORAL` → `FINAL`; verifica que el supervisor sea el asignado | Consolidado, Evento | UC-13, UC-14 |
 
-Regla transversal: **la IA propone, el supervisor decide**. Toda modificación de cantidades queda auditada en `historial_correcion` (usuario, motivo, original → modificado por pacas/unidades).
+Regla transversal: **la IA propone, el supervisor decide**. La API separa el **resultado temporal** de la IA (sugerencia, §9.8) del **consolidado final** aprobado (`/consolidado/:id/finalize`); el consolidado `TEMPORAL` conserva los valores sugeridos y las correcciones provisionales hasta el cierre. Toda modificación de cantidades queda auditada en `historial_correcion` (usuario, motivo, original → modificado por pacas/unidades).
 
 ### 9.8 Visión IA — tag `Vision`
 
@@ -331,10 +334,10 @@ Regla transversal: **la IA propone, el supervisor decide**. Toda modificación d
 | 69 | GET | `/vision/sessions/:id/comparison` | Comparación factura vs detectado. | Path: `id` | `200` `{lineas[]}` con esperado/detectado/diferencia/estado (coincide, faltante, sobrante, no esperado) | `401`, `403`, `404`, `503` | SUP (su sesión), ADMIN | — | DetalleDevolucion, ProductoDetectado | UC-10 |
 | 70 | GET | `/vision/sessions/:id/unregistered` | Productos no registrados detectados. | Path: `id`; Query: `page`, `limit` | `200` paginado | `401`, `403`, `404` | SUP (su sesión), ADMIN | — | ProductoNoRegistrado | UC-11 |
 | 71 | POST | `/vision/sessions/:id/unregistered/:unregisteredId/confirm` | Confirma y agrega un producto no registrado al consolidado. | Body: `{referenciaId?, cantidadAprobadaPacas?, motivo}` | `200` línea de consolidado creada | `400`, `401`, `403`, `404`, `409` consolidado final | SUP (su sesión) | `motivo` obligatorio; consolidado en `TEMPORAL`; audita la adición | ProductoNoRegistrado, DetalleConsolidado, HistorialCorreccion, Evento | UC-11 |
-| 72 | POST | `/vision/sessions/:id/video/start` | Inicia la grabación de la sesión (evidencia oficial). | Body: `{fps?, resolucion?}` | `200` `{sesion, videoId, uploadUrl}` | `400`, `401`, `403`, `404`, `409` video ya existe | SUP (su sesión) | Una sola sesión activa; un único video oficial por sesión (`@@unique([sesionId])`) | SesionValidacion, Video | UC-07 |
-| 73 | POST | `/vision/sessions/:id/video/stop` | Detiene la grabación y cierra la sesión de captura. | Body: `{videoId, duracionSegundos, peso, metadata?}` | `200` `{video}` | `400`, `401`, `403`, `404` | SUP (su sesión) | `duracionSegundos` ≥ 0 | SesionValidacion, Video | UC-07 |
+| 72 | POST | `/vision/sessions/:id/video/start` | Inicia un **intento temporal de grabación** de la sesión (reemplaza cualquier intento pendiente anterior). | Body: `{fps?, resolucion?}` | `200` `{sesion, intentoId}` | `400`, `401`, `403`, `404`, `409` video oficial ya existe | SUP (su sesión) | Una sola sesión activa; permite varios intentos temporales reemplazables; solo **un video oficial** por sesión al finalizar (`@@unique([sesionId])`); `409` si el video oficial ya se consolidó | SesionValidacion, Video | UC-07 |
+| 73 | POST | `/vision/sessions/:id/video/stop` | Detiene el intento temporal actual; se conserva como **intento reemplazable** hasta el cierre de la sesión, cuando queda el video oficial. | Body: `{intentoId, duracionSegundos, peso, metadata?}` | `200` `{intento}` | `400`, `401`, `403`, `404` | SUP (su sesión) | `duracionSegundos` ≥ 0; los intentos descartados no se suben ni se persisten | SesionValidacion, Video | UC-07 |
 
-**Inyección de resultados de la IA (servicio a servicio)**: el microservicio Vision AI publica detecciones y el resultado global mediante un contrato interno protegido con `X-API-Key`, sobre el mismo recurso de sesión (WebSocket interno + persistencia vía backend NestJS). Estos endpoints **no modifican** el consolidado; solo registran sugerencias (estado `PENDIENTE`).
+**Inyección de resultados de la IA (servicio a servicio)**: el microservicio Vision AI publica detecciones y el resultado global mediante un contrato interno protegido con `X-API-Key`, sobre el mismo recurso de sesión (WebSocket interno + persistencia vía backend NestJS). Estos endpoints **no modifican** el consolidado; solo registran sugerencias (estado `PENDIENTE`). **Ningún endpoint de la API permite que la IA tome una decisión**: aprobar/rechazar detecciones, corregir cantidades, agregar no registrados o finalizar el consolidado son acciones exclusivas del supervisor.
 
 ### 9.9 Videos — tag `Videos`
 
@@ -410,13 +413,13 @@ Política de conflictos: **último valor con `updatedAt`** para datos generales;
 
 ### 10.2 Subida de Video (evidencia)
 
-- **Modelo**: subida **por chunks resumible** sobre MinIO/S3 (firmas pre-firmadas).
+- **Modelo**: subida **por chunks resumible** sobre MinIO/S3 (firmas pre-firmadas). **Solo se sube el video oficial** (al cierre de la sesión); los intentos temporales de grabación permanecen como artefactos locales del dispositivo y se reemplazan sin subirse ni persistirse.
   1. `POST /videos/upload/initiate` (§74) → `videoId`, `uploadId`, `presignedUrls[]`.
   2. `PUT /videos/:videoId/chunks/:index` (§75) contra el URL pre-firmado; el cliente registra el `etag` de cada parte.
   3. `POST /videos/:videoId/upload/complete` (§76) con los `etags` para consolidar el objeto.
 - **Límites**: archivo ≤ 4 GB, chunks ≤ 10 MB, total ≤ 5000 chunks (`413` en exceso).
 - **Reanudación**: el estado de la subida se consulta con `GET /videos/:videoId` (partes ya subidas); un upload huérfano expira en 24 h.
-- **Evidencia**: al completarse se persiste el registro `video` con `ruta`, `duracionSegundos`, `fps`, `resolucion`, `peso`; un único video oficial por sesión (`409` si ya existe).
+- **Evidencia**: al completarse se persiste el registro `video` con `ruta`, `duracionSegundos`, `fps`, `resolucion`, `peso`; un único video oficial por sesión (`@@unique([sesionId])`, `409` si ya existe). Si la calidad del recorrido es insuficiente, el supervisor repite con un nuevo intento temporal y el anterior se descarta.
 
 ## 11. Streaming de cámara
 
@@ -440,7 +443,7 @@ La cámara del móvil transmite frames al backend durante la validación, mientr
 ```
 
 - **Flujo**: el móvil abre el WS al iniciar la sesión (§55), envía frames mientras recorre el vehículo; el backend reenvía al microservicio IA por WS interno y retorna la guía en tiempo real. Al `stop` (§73) se cierra el WS y se dispara la consolidación de `resultado_ia`.
-- **Control de calidad**: si la pérdida de frames supera un umbral configurable, el backend emite `calidad` con alerta y el móvil sugiere repetir el recorrido de la zona.
+- **Control de calidad**: si la pérdida de frames supera un umbral configurable, el backend emite `calidad` con alerta y el móvil sugiere repetir el recorrido de la zona; la repetición se realiza como un nuevo intento temporal de grabación que reemplaza el anterior (solo el video oficial se conserva).
 - **Offline**: sin conectividad, los frames se procesan on-device (móvil) y el resultado se sincroniza al recuperar Internet (§13).
 
 ## 12. WebSockets necesarios
@@ -476,6 +479,7 @@ sequenceDiagram
 - **Pull incremental** (§80): solo registros con `updatedAt > lastSyncAt`, más `tombstones` para propagar borrados (soft delete).
 - **Push con cola** (§81): las operaciones pendientes viajan en `Sincronizacion` local; el servidor aplica **LWW por `updatedAt`** y responde por operación.
 - **Conflictos**: cantidades del consolidado → `CONFLICTO` y confirmación del supervisor (§83). Nunca resolución automática silenciosa.
+- **No sobrescritura de la decisión humana**: la sincronización **nunca sobrescribe la decisión final del supervisor**; las cantidades del consolidado final solo cambian por corrección auditada del supervisor (§63) y cualquier conflicto queda trazado (§83).
 - **Versionado de esquema**: `GET /settings/schema-version` (§94); si es incompatible, la app bloquea la sincronización.
 
 ## 14. Eventos SSE (Server-Sent Events)
