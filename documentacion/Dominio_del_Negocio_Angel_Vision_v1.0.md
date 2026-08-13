@@ -3,10 +3,11 @@
 | Campo | Valor |
 | --- | --- |
 | **Documento** | Dominio del Negocio Angel Vision |
-| **Versión** | v1.0 |
+| **Versión** | v1.1 |
 | **Estado** | Aprobado |
 | **Fuentes** | `Angel_Vision_Dominio_del_Negocio_v1.0.docx`, `AV-DOC-004_Modelo_del_Dominio_Angel_Vision_v1.0.docx`, `Angel_Vision_Arquitectura_Funcional_IA_v1.0.docx`, `angel_vision.drawio.html` |
-| **Última actualización** | 2026-08-06 |
+| **Última actualización** | 2026-08-13 |
+| **Historial** | v1.0 (2026-08-06): documento canónico inicial. v1.1 (2026-08-13): alineación de reglas de negocio (intentos temporales de grabación y video oficial único, IA en tiempo real que nunca decide, memoria espacial temporal, inferencia controlada, pacas vs unidades, productos no esperados/desconocidos, resultado temporal vs consolidado final, offline-first). |
 
 ---
 
@@ -193,17 +194,22 @@ Eventos relevantes del ciclo de vida del negocio (candidatos a publicarse en el 
 6. **La IA nunca decide**: solo sugiere y genera evidencia; no modifica los datos finales de la devolución.
 7. El sistema **funciona sin conexión (offline-first)** y sincroniza cuando vuelve el Internet.
 8. **El video se conserva como evidencia** de toda validación.
-9. **Solo existe un video oficial** por sesión de validación.
+9. **Solo existe un video oficial** por sesión de validación: durante la sesión el supervisor puede realizar **múltiples intentos temporales de grabación** (archivos locales/temporales reemplazables), pero al finalizar solo el intento seleccionado se conserva como video oficial; los intentos no seleccionados nunca se convierten en videos oficiales.
 10. **Toda validación debe quedar registrada** y **toda modificación auditada**.
 11. Los productos no esperados **pueden agregarse al consolidado**, con confirmación del supervisor.
+12. **La memoria espacial de la IA existe solo durante la validación en curso** y se elimina al finalizar; el conocimiento permanente proviene del catálogo de referencias y del entrenamiento.
+13. **Las estimaciones de la IA son controladas**: llevan nivel de confianza y explicación, nunca se presentan como cantidades confirmadas y si la confianza es insuficiente la IA solicita una mejor vista.
+14. **Pacas vs unidades**: si el plástico está modificado, contiene menos unidades de las esperadas o unidades de diferentes referencias, la IA analiza los productos individualmente y **no asume una paca**.
+15. **La sincronización no sobrescribe la decisión final del supervisor**; los datos locales de la IA jamás reemplazan un consolidado aprobado.
 
 ## 10. Casos especiales
 
-- **Producto no esperado**: la IA detecta un producto que no está en la devolución. El sistema lo marca en naranja, permite agregarlo al consolidado y **requiere confirmación del supervisor**.
-- **Referencia desconocida**: la IA no logra clasificar la referencia. Genera alerta de "posible referencia desconocida" para revisión manual.
+- **Producto no esperado**: la IA detecta un producto que no está en la devolución. El sistema lo marca en naranja, permite agregarlo al consolidado y **requiere confirmación del supervisor**. La IA **nunca lo agrega automáticamente** al consolidado.
+- **Referencia desconocida**: la IA no logra clasificar la referencia. Genera alerta de "posible referencia desconocida" para revisión manual; el supervisor puede registrarla posteriormente o decidir su inclusión en el consolidado.
 - **Paca abierta**: la IA detecta una paca abierta y cuenta las unidades visibles, marcando el resultado para confirmación si la confianza es baja.
+- **Paca modificada o mixta**: si el plástico o envoltura está modificado, contiene menos unidades de las esperadas o unidades de diferentes referencias, la IA **analiza los productos individualmente**, identifica las referencias presentes y **no los cuenta como una sola paca**.
 - **Estimaciones controladas**: la IA puede estimar cantidades ocultas en pilas homogéneas (p. ej. una cuadrícula 3×3 con capas consistentes) **solo si** hay evidencia visual suficiente y reglas que la respalden. Toda estimación lleva **nivel de confianza** y **solicita confirmación** cuando la confianza es insuficiente. **Nunca presenta una estimación como un hecho confirmado.**
-- **Sin conexión**: el supervisor continúa la validación offline; el sistema guarda localmente (Hive/almacenamiento local) y **sincroniza** al recuperar Internet.
+- **Sin conexión**: el supervisor continúa la validación offline; el sistema guarda localmente (Hive/almacenamiento local) la sesión, resultados temporales, detecciones, conteos, eventos y los intentos de video, y **sincroniza** al recuperar Internet sin sobrescribir la decisión final del supervisor.
 - **Faltantes**: la IA detecta una posible falta de producto esperado y alerta al supervisor.
 
 ## 11. Flujo completo del negocio
@@ -229,8 +235,8 @@ flowchart LR
 3. El **supervisor** selecciona la devolución e inicia la **validación**.
 4. Se inicia la grabación: la cámara graba y la **IA analiza en tiempo real**.
 5. La IA detecta referencias, diferencia presentaciones, pacas y unidades, mantiene memoria espacial y **guía al supervisor** durante el recorrido.
-6. El supervisor recorre el vehículo y finaliza la grabación.
-7. El sistema **guarda el video** como evidencia.
+6. El supervisor recorre el vehículo guiado por la IA; durante el recorrido puede **detener y repetir la grabación** (los intentos previos quedan como archivos temporales reemplazables).
+7. Al finalizar la grabación, el sistema **conserva como video oficial** únicamente el intento seleccionado por el supervisor y lo guarda como evidencia.
 8. La IA genera el **consolidado** (temporal) comparando lo esperado con lo detectado.
 9. El supervisor **revisa y modifica** el consolidado si es necesario (con correcciones auditadas).
 10. El supervisor **finaliza** la validación (decisión final humana).
@@ -264,13 +270,13 @@ La IA **trabaja mientras la cámara está grabando**, analiza en tiempo real y *
 
 - **Detectar referencias** de mercancía.
 - **Diferenciar presentaciones** (p. ej. 400 ml vs 1000 ml).
-- **Diferenciar pacas y unidades**.
+- **Diferenciar pacas y unidades**, y distinguir **paca cerrada, unidad individual, paca abierta y plástico/envoltura modificada**.
 - **Detectar pacas abiertas** y contar unidades.
-- **Detectar productos no esperados** (naranja) y **referencias desconocidas**.
-- **Mantener memoria espacial** del recorrido para no contar dos veces el mismo producto (el mapa existe solo durante la validación y se elimina al finalizar).
+- **Detectar productos no esperados** (naranja) y **referencias desconocidas**, sin agregarlos automáticamente al consolidado.
+- **Mantener memoria espacial temporal** del recorrido para no contar dos veces el mismo producto (la memoria espacial existe solo durante la validación en curso y se elimina al finalizar; el conocimiento permanente proviene del catálogo de referencias y del entrenamiento).
 - **Guiar al supervisor** en tiempo real con instrucciones (mensajes y colores).
-- **Generar el consolidado** (sugerencia) al terminar la grabación.
-- Realizar **estimaciones controladas** solo con evidencia visual suficiente y nivel de confianza.
+- **Comparar** lo detectado contra la devolución y **generar el consolidado temporal** (sugerencia) al terminar la grabación, separado del consolidado final aprobado por el supervisor.
+- Realizar **inferencia controlada**: estimaciones solo con evidencia visual suficiente, con nivel de confianza y explicación; si la confianza es insuficiente solicita una mejor vista y nunca presenta una estimación como cantidad confirmada.
 
 **Límite irrenunciable:** la IA **nunca modifica la devolución** ni los datos finales; únicamente genera evidencia y recomendaciones.
 
@@ -297,6 +303,7 @@ La IA **trabaja mientras la cámara está grabando**, analiza en tiempo real y *
 
 - Seleccionar la devolución a validar.
 - Iniciar y finalizar la validación y la grabación.
+- **Decidir repetir la grabación** cuando lo considere necesario (los intentos anteriores no se convierten en video oficial).
 - Recorrer el vehículo guiado por la IA.
 - Revisar el consolidado generado por la IA.
 - Ajustar cantidades y agregar/quitar líneas (con correcciones auditadas).
