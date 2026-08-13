@@ -1,12 +1,16 @@
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import Generic, Protocol, TypeVar, runtime_checkable
+
+from app.core.domain.entities.detection import Detection
+from app.core.domain.entities.frame import Frame
+from app.core.domain.entities.session import Session
 
 T = TypeVar("T")
 
 
-@runtime_checkable
-class Specification(Generic[T]):
+class Specification(Protocol, Generic[T]):
     """Base specification protocol for composable predicates.
 
     Specifications encapsulate business rules as testable predicates.

@@ -6,7 +6,7 @@ Exception hierarchy for tracking engine errors.
 from typing import Any, Dict, Optional
 from uuid import UUID
 
-from ...shared.exceptions import EngineException, EngineProcessingException
+from ....shared.exceptions import EngineException, EngineProcessingException
 
 
 class TrackingException(EngineException):

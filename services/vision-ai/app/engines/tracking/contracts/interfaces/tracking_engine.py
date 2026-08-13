@@ -8,8 +8,8 @@ from abc import abstractmethod
 from typing import List, Optional
 from uuid import UUID
 
-from ...shared.interfaces import IEngine
-from ..contracts.dto import TrackingInput, TrackingOutput
+from ....shared.interfaces import IEngine
+from ..dto import TrackingInput, TrackingOutput
 
 
 class ITrackingEngine(IEngine[TrackingInput, TrackingOutput]):

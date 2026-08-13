@@ -8,8 +8,8 @@ from abc import abstractmethod
 from typing import Dict, List, Optional
 from uuid import UUID
 
-from ...shared.interfaces import IEngine
-from ..contracts.dto import SpatialMemoryInput, SpatialMemoryOutput
+from ....shared.interfaces import IEngine
+from ..dto import SpatialMemoryInput, SpatialMemoryOutput
 
 
 class ISpatialMemoryEngine(IEngine[SpatialMemoryInput, SpatialMemoryOutput]):

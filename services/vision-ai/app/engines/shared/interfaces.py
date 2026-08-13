@@ -11,6 +11,7 @@ from .dto import EngineInput, EngineOutput
 
 InputT = TypeVar("InputT", bound=EngineInput)
 OutputT = TypeVar("OutputT", bound=EngineOutput)
+EntityT = TypeVar("EntityT")
 
 
 class IEngine(ABC, Generic[InputT, OutputT]):
@@ -119,3 +120,29 @@ class IEngine(ABC, Generic[InputT, OutputT]):
     def engine_type(self) -> str:
         """Get the type of this engine (e.g., 'detection', 'tracking')."""
         pass
+
+
+class IRepository(ABC, Generic[EntityT]):
+    """Base interface for engine repositories.
+
+    Repositories persist and retrieve engine domain entities.
+    Concrete engine repositories extend this contract and declare
+    their own domain-specific operations.
+
+    Type Parameters:
+        EntityT: The domain entity type managed by this repository
+    """
+
+
+class IController(ABC, Generic[InputT, OutputT]):
+    """Base interface for engine controllers.
+
+    Controllers orchestrate engine workflows, coordinating between
+    engines, repositories, and event publishing. Concrete engine
+    controllers extend this contract and declare their own
+    domain-specific operations.
+
+    Type Parameters:
+        InputT: The input DTO type for this controller
+        OutputT: The output DTO type for this controller
+    """

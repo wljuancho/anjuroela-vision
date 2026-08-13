@@ -7,7 +7,7 @@ training operations and progress.
 from dataclasses import dataclass, field
 from typing import Any, Dict, Optional
 
-from ...shared.events import EngineEvent, ProcessingStarted, ProcessingCompleted
+from ....shared.events import EngineEvent, ProcessingStarted, ProcessingCompleted
 
 
 @dataclass(frozen=True)

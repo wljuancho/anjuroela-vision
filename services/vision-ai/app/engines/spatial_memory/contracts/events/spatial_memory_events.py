@@ -6,9 +6,9 @@ spatial memory operations and zone changes.
 
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
-from uuid import UUID
+from uuid import UUID, uuid4
 
-from ...shared.events import EngineEvent, ProcessingStarted, ProcessingCompleted
+from ....shared.events import EngineEvent, ProcessingStarted, ProcessingCompleted
 
 
 @dataclass(frozen=True)

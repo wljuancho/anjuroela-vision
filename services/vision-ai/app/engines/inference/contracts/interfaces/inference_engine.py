@@ -7,8 +7,8 @@ run model inference on input data.
 from abc import abstractmethod
 from typing import Any, Dict, List, Optional
 
-from ...shared.interfaces import IEngine
-from ..contracts.dto import InferenceInput, InferenceOutput
+from ....shared.interfaces import IEngine
+from ..dto import InferenceInput, InferenceOutput
 
 
 class IInferenceEngine(IEngine[InferenceInput, InferenceOutput]):

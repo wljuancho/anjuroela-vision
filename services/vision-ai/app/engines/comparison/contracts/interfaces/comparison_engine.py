@@ -7,8 +7,8 @@ compare images or video frames.
 from abc import abstractmethod
 from typing import Any, Dict, List, Optional
 
-from ...shared.interfaces import IEngine
-from ..contracts.dto import ComparisonInput, ComparisonOutput
+from ....shared.interfaces import IEngine
+from ..dto import ComparisonInput, ComparisonOutput
 
 
 class IComparisonEngine(IEngine[ComparisonInput, ComparisonOutput]):

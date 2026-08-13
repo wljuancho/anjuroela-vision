@@ -7,8 +7,8 @@ assess image and video quality.
 from abc import abstractmethod
 from typing import Any, Dict, List, Optional
 
-from ...shared.interfaces import IEngine
-from ..contracts.dto import QualityInput, QualityOutput
+from ....shared.interfaces import IEngine
+from ..dto import QualityInput, QualityOutput
 
 
 class IQualityEngine(IEngine[QualityInput, QualityOutput]):

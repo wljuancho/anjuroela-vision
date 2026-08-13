@@ -27,7 +27,7 @@ class BaseEntity:
         return hash(self.id)
 
 
-@dataclass
+@dataclass(frozen=True)
 class BaseValueObject:
     """Base value object class with equality by value.
 

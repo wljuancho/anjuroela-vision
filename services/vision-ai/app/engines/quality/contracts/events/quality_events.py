@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 from uuid import UUID
 
-from ...shared.events import EngineEvent, ProcessingStarted, ProcessingCompleted
+from ....shared.events import EngineEvent, ProcessingStarted, ProcessingCompleted
 
 
 @dataclass(frozen=True)

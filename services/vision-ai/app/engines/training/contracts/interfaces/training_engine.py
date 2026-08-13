@@ -7,8 +7,8 @@ train models from scratch or fine-tune existing models.
 from abc import abstractmethod
 from typing import Any, Dict, List, Optional
 
-from ...shared.interfaces import IEngine
-from ..contracts.dto import TrainingInput, TrainingOutput
+from ....shared.interfaces import IEngine
+from ..dto import TrainingInput, TrainingOutput
 
 
 class ITrainingEngine(IEngine[TrainingInput, TrainingOutput]):

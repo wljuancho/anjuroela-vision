@@ -7,8 +7,8 @@ count objects and provide statistics.
 from abc import abstractmethod
 from typing import Any, Dict, List, Optional
 
-from ...shared.interfaces import IEngine
-from ..contracts.dto import CountingInput, CountingOutput
+from ....shared.interfaces import IEngine
+from ..dto import CountingInput, CountingOutput
 
 
 class ICountingEngine(IEngine[CountingInput, CountingOutput]):

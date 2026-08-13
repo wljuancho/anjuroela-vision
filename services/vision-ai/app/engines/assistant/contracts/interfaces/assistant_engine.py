@@ -7,8 +7,8 @@ process natural language queries and generate responses.
 from abc import abstractmethod
 from typing import Any, Dict, List, Optional
 
-from ...shared.interfaces import IEngine
-from ..contracts.dto import AssistantInput, AssistantOutput
+from ....shared.interfaces import IEngine
+from ..dto import AssistantInput, AssistantOutput
 
 
 class IAssistantEngine(IEngine[AssistantInput, AssistantOutput]):

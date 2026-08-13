@@ -7,8 +7,8 @@ categorize images or video frames.
 from abc import abstractmethod
 from typing import List, Optional
 
-from ...shared.interfaces import IEngine
-from ..contracts.dto import ClassificationInput, ClassificationOutput
+from ....shared.interfaces import IEngine
+from ..dto import ClassificationInput, ClassificationOutput
 
 
 class IClassificationEngine(IEngine[ClassificationInput, ClassificationOutput]):

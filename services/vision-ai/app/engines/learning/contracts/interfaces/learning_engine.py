@@ -7,8 +7,8 @@ adapt models based on new data.
 from abc import abstractmethod
 from typing import Any, Dict, List, Optional
 
-from ...shared.interfaces import IEngine
-from ..contracts.dto import LearningInput, LearningOutput
+from ....shared.interfaces import IEngine
+from ..dto import LearningInput, LearningOutput
 
 
 class ILearningEngine(IEngine[LearningInput, LearningOutput]):

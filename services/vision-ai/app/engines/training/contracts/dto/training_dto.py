@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 from uuid import UUID, uuid4
 
-from ...shared.dto import EngineInput, EngineOutput
+from ....shared.dto import EngineInput, EngineOutput
 
 
 @dataclass(frozen=True)

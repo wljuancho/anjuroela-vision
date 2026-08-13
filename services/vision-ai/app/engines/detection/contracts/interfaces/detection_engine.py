@@ -7,8 +7,8 @@ identify and locate objects in video frames.
 from abc import abstractmethod
 from typing import List, Optional
 
-from ...shared.interfaces import IEngine
-from ..contracts.dto import DetectionInput, DetectionOutput
+from ....shared.interfaces import IEngine
+from ..dto import DetectionInput, DetectionOutput
 
 
 class IDetectionEngine(IEngine[DetectionInput, DetectionOutput]):

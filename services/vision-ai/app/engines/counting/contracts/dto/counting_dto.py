@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 from uuid import UUID, uuid4
 
-from ...shared.dto import EngineInput, EngineOutput, DetectedObject
+from ....shared.dto import EngineInput, EngineOutput, DetectedObject
 
 
 @dataclass(frozen=True)
@@ -42,7 +42,7 @@ class CountingOutput(EngineOutput):
     
     total_count: int = 0
     category_counts: Dict[str, int] = field(default_factory=dict)
-    statistics: CountingStatistics = field(default_factory=CountingStatistics)
+    statistics: CountingStatistics = field(default_factory=lambda: CountingStatistics())
     thresholds_reached: List[Dict[str, Any]] = field(default_factory=list)
 
 

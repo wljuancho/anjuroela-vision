@@ -5,7 +5,7 @@ Exception hierarchy for inference engine errors.
 
 from typing import Any, Dict, Optional
 
-from ...shared.exceptions import EngineException, EngineProcessingException
+from ....shared.exceptions import EngineException, EngineProcessingException
 
 
 class InferenceException(EngineException):
