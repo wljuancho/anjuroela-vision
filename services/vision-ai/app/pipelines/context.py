@@ -38,9 +38,13 @@ class PipelineContext:
         is_cancelled: True once the run has been cancelled via ``cancel()``.
     """
 
-    def __init__(self, correlation_id: Optional[str] = None) -> None:
+    def __init__(
+        self,
+        correlation_id: Optional[str] = None,
+        initial_state: Optional[Dict[str, Any]] = None,
+    ) -> None:
         self.correlation_id: str = correlation_id or str(uuid4())
-        self._state: Dict[str, Any] = {}
+        self._state: Dict[str, Any] = dict(initial_state) if initial_state else {}
         self._cancelled = asyncio.Event()
 
     def get(self, key: str, default: Any = None) -> Any:

@@ -64,6 +64,26 @@ def test_context_cancellation_signal() -> None:
     assert ctx.is_cancelled
 
 
+def test_context_accepts_initial_state() -> None:
+    ctx = PipelineContext(
+        initial_state={
+            "video_url": "https://example.test/v.mp4",
+            "config": {"confidence_threshold": 0.7},
+        }
+    )
+    assert ctx.get("video_url") == "https://example.test/v.mp4"
+    assert ctx.get("config") == {"confidence_threshold": 0.7}
+    assert ctx.has("video_url")
+    assert ctx.get("missing") is None
+
+
+def test_context_initial_state_is_copied_not_shared() -> None:
+    seed = {"video_url": "https://example.test/v.mp4"}
+    ctx = PipelineContext(initial_state=seed)
+    seed["video_url"] = "mutated"
+    assert ctx.get("video_url") == "https://example.test/v.mp4"
+
+
 # --- PipelineBuilder ---
 
 def test_builder_preserves_step_order() -> None:
@@ -247,3 +267,31 @@ async def test_manager_stop_cancels_active_run() -> None:
         await task
     assert excinfo.value.reason == "cancelled"
     assert reached == []
+
+
+@pytest.mark.asyncio
+async def test_manager_execute_seeds_context_state() -> None:
+    registry = PipelineRegistry()
+    seen: list[Any] = []
+
+    async def read(ctx: PipelineContext) -> None:
+        seen.append(ctx.get("video_url"))
+
+    await register(registry, "p", FunctionStep("read", read))
+    manager = PipelineManager(registry)
+    await manager.execute("p", seed={"video_url": "https://example.test/v.mp4"})
+    assert seen == ["https://example.test/v.mp4"]
+
+
+@pytest.mark.asyncio
+async def test_manager_execute_without_seed_leaves_state_empty() -> None:
+    registry = PipelineRegistry()
+    seen: list[Any] = []
+
+    async def read(ctx: PipelineContext) -> None:
+        seen.append(ctx.has("anything"))
+
+    await register(registry, "p", FunctionStep("read", read))
+    manager = PipelineManager(registry)
+    await manager.execute("p")
+    assert seen == [False]

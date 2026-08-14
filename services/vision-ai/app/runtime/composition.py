@@ -19,9 +19,14 @@ from typing import Any, Optional
 
 from config.settings import VisionAISettings
 
-from app.pipelines.builder import PipelineDefinition
+from app.application.use_cases.analyze_video import AnalyzeVideoUseCaseImpl
+from app.application.use_cases.interfaces import AnalyzeVideoUseCase
+from app.engines.detection import IDetectionEngine
+from app.engines.detection.headless import HeadlessDetectionEngine
+from app.pipelines.builder import PipelineBuilder, PipelineDefinition
 from app.pipelines.manager import PipelineManager
 from app.pipelines.registry import PipelineRegistry
+from app.pipelines.steps import DetectionStep, IngestStep, SessionFinalizeStep
 
 from .command_bus import CommandBus
 from .container import Container
@@ -43,7 +48,9 @@ class CompositionRoot:
         self.container = Container()
         self._register_settings()
         self._register_runtime()
+        self._register_engines()
         self._register_pipelines()
+        self._register_application()
 
     def _register_settings(self) -> None:
         self.container.register(VisionAISettings, lambda c: self.settings)
@@ -57,11 +64,36 @@ class CompositionRoot:
             lambda c: LifecycleCoordinator(c.resolve(EngineRegistry)),
         )
 
+    def _register_engines(self) -> None:
+        self.register_engine(
+            "detection",
+            "headless-detector-1",
+            HeadlessDetectionEngine(),
+            IDetectionEngine,
+        )
+
     def _register_pipelines(self) -> None:
         self.container.register(PipelineRegistry, lambda c: PipelineRegistry())
         self.container.register(
             PipelineManager,
             lambda c: PipelineManager(c.resolve(PipelineRegistry)),
+        )
+        self._register_analyze_pipeline()
+
+    def _register_analyze_pipeline(self) -> None:
+        definition = (
+            PipelineBuilder("analyze")
+            .add_step(IngestStep())
+            .add_step(DetectionStep(self.container.resolve(IDetectionEngine)))
+            .add_step(SessionFinalizeStep("analyze"))
+            .build()
+        )
+        self.register_pipeline(definition)
+
+    def _register_application(self) -> None:
+        self.container.register(
+            AnalyzeVideoUseCase,
+            lambda c: AnalyzeVideoUseCaseImpl(c.resolve(PipelineManager)),
         )
 
     @property
@@ -93,6 +125,11 @@ class CompositionRoot:
     def pipeline_manager(self) -> PipelineManager:
         """The pipeline manager bound to the shared registry."""
         return self.container.resolve(PipelineManager)
+
+    @property
+    def analyze_video_use_case(self) -> AnalyzeVideoUseCase:
+        """The analyze video use case bound to the shared pipeline manager."""
+        return self.container.resolve(AnalyzeVideoUseCase)
 
     def register_engine(
         self,

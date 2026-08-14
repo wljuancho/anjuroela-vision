@@ -53,11 +53,17 @@ class PipelineManager:
         self._running: Dict[str, PipelineContext] = {}
         self._lock = asyncio.Lock()
 
-    async def execute(self, name: str) -> PipelineRunResult:
+    async def execute(
+        self,
+        name: str,
+        seed: Optional[Dict[str, Any]] = None,
+    ) -> PipelineRunResult:
         """Execute a registered pipeline on a fresh context.
 
         Args:
             name: Registered pipeline name.
+            seed: Optional initial state written into the fresh context
+                before any step runs (e.g. an inbound request payload).
 
         Returns:
             The run result on success.
@@ -67,7 +73,7 @@ class PipelineManager:
             PipelineRunError: If a step fails or the run is cancelled.
         """
         definition = self._registry.resolve(name)
-        context = PipelineContext()
+        context = PipelineContext(initial_state=seed)
 
         async with self._lock:
             self._running[name] = context

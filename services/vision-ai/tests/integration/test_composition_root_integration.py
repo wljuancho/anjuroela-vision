@@ -4,7 +4,7 @@ Verifies the full runtime graph built by the composition root works
 together (registry, lifecycle, pipeline manager with port adapters) and
 that FastAPI can receive runtime services through dependency injection
 from the root stored in ``app.state``. Also guards that ``app.main``
-imports with the new wiring while the ``/analyze`` stub stays intact.
+serves health and runs the real ``/analyze`` flow.
 """
 
 from __future__ import annotations
@@ -73,7 +73,7 @@ class TestComposedRootIntegration:
         root.register_engine("detection", "detector-1", engine)
 
         start = await root.lifecycle.start()
-        assert start.success and start.succeeded == 1
+        assert start.success and start.succeeded == 2
         assert engine.started
 
         definition = PipelineBuilder("ingest").add_step(StoreFrameStep(storage)).build()
@@ -110,7 +110,7 @@ class TestFastAPIDependencyInjection:
             assert client.get("/pipeline-status").json() == "idle"
             assert client.get("/root-match").json() is True
 
-    def test_app_main_serves_health_and_keeps_analyze_stub(self) -> None:
+    def test_app_main_serves_health_and_runs_analyze_endpoint(self) -> None:
         from app.main import app
 
         with TestClient(app) as client:
@@ -119,13 +119,16 @@ class TestFastAPIDependencyInjection:
             assert health.json()["status"] == "healthy"
 
             response = client.post(
-                "/analyze", params={"video_url": "https://example.test/video.mp4"}
+                "/analyze",
+                json={"video_url": "https://example.test/video.mp4"},
             )
             assert response.status_code == 200
             body = response.json()
-            assert body["status"] == "processing"
+            assert body["status"] == "completed"
             assert body["video_url"] == "https://example.test/video.mp4"
-            assert body["results"]["validation"] == "pending_ai_pipeline"
+            assert body["pipeline"] == "analyze"
+            assert body["session_id"]
+            assert body["total_detections"] == 0
 
             assert app.state.composition_root is not None
             assert app.state.dependency_provider is not None

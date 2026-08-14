@@ -1,9 +1,9 @@
 """Unit tests for the composition root.
 
 Verifies the root builds a working DI container, registers the runtime and
-pipeline components as lazy singletons, starts with an empty engine
-registry, and does NOT register fake engine or port implementations. The
-registration hooks are exercised with test doubles only.
+pipeline components as lazy singletons, wires the headless detection engine
+and the ``analyze`` pipeline, and does NOT register fake port
+implementations. The registration hooks are exercised with test doubles only.
 """
 
 from __future__ import annotations
@@ -15,6 +15,9 @@ from shared.ports import StoragePort
 
 from app.api.dependency_provider import ContainerDependencyProvider
 from app.api.interfaces import DependencyProvider
+from app.application.use_cases.interfaces import AnalyzeVideoUseCase
+from app.engines import IDetectionEngine
+from app.engines.detection.headless import HeadlessDetectionEngine
 from app.pipelines.builder import PipelineBuilder
 from app.pipelines.context import PipelineContext
 from app.pipelines.manager import PipelineManager
@@ -76,6 +79,7 @@ class TestCompositionRootBuild:
             LifecycleCoordinator,
             PipelineRegistry,
             PipelineManager,
+            AnalyzeVideoUseCase,
         ):
             assert root.container.resolve(abstraction) is not None
 
@@ -88,18 +92,23 @@ class TestCompositionRootBuild:
         )
         assert root.container.resolve(PipelineRegistry) is root.container.resolve(PipelineRegistry)
         assert root.container.resolve(PipelineManager) is root.container.resolve(PipelineManager)
+        assert root.container.resolve(AnalyzeVideoUseCase) is root.container.resolve(
+            AnalyzeVideoUseCase
+        )
 
-    def test_engine_registry_starts_empty(self, root) -> None:
-        assert root.registry.all() == []
+    def test_headless_detection_engine_is_registered(self, root) -> None:
+        engine = root.registry.resolve("detection")
+        assert isinstance(engine, HeadlessDetectionEngine)
+        assert root.container.resolve(IDetectionEngine) is engine
+
+    def test_analyze_pipeline_is_registered(self, root) -> None:
+        assert "analyze" in root.pipeline_registry.names()
 
 
 class TestNoFakeImplementations:
-    def test_engine_contracts_are_not_registered(self, root) -> None:
-        from app.engines import IDetectionEngine
-
-        assert root.container.has(IDetectionEngine) is False
-        with pytest.raises(ContainerResolutionError):
-            root.container.resolve(IDetectionEngine)
+    def test_detection_engine_contract_is_bound_to_headless(self, root) -> None:
+        assert root.container.has(IDetectionEngine) is True
+        assert isinstance(root.container.resolve(IDetectionEngine), HeadlessDetectionEngine)
 
     def test_port_abstractions_are_not_registered(self, root) -> None:
         assert root.container.has(StoragePort) is False
@@ -112,7 +121,7 @@ class TestRegistrationHooks:
         engine = StubEngine()
         root.register_engine("detection", "stub-detector-1", engine, StubDetectorBase)
 
-        assert root.registry.resolve("detection") is engine
+        assert root.registry.resolve_by_id("stub-detector-1") is engine
         assert root.container.resolve(StubDetectorBase) is engine
         assert root.container.has(StubDetectorBase) is True
 
