@@ -1,0 +1,134 @@
+"""Composition root for the vision-ai service.
+
+Builds and wires the runtime infrastructure once at startup. The root
+registers settings, the runtime components (engine registry, buses,
+lifecycle coordinator) and the pipeline infrastructure (registry,
+manager) in the DI ``Container``, and exposes registration hooks for
+engines, pipelines and port adapters.
+
+Engine contracts are **not** registered with fake implementations:
+until concrete engines/adapters exist, resolving their abstractions from
+the container raises a typed ``ContainerResolutionError``. The hooks
+below exist so concrete engines and adapters can be registered when they
+are implemented.
+"""
+
+from __future__ import annotations
+
+from typing import Any, Optional
+
+from config.settings import VisionAISettings
+
+from app.pipelines.builder import PipelineDefinition
+from app.pipelines.manager import PipelineManager
+from app.pipelines.registry import PipelineRegistry
+
+from .command_bus import CommandBus
+from .container import Container
+from .engine_registry import EngineRegistry
+from .event_bus import EventBus
+from .lifecycle import LifecycleCoordinator
+
+
+class CompositionRoot:
+    """Central wiring point that builds and connects service dependencies.
+
+    Constructed once at startup from ``build_composition_root``. All
+    components are registered in the container as lazy singletons so the
+    same instances are shared across resolvers.
+    """
+
+    def __init__(self, settings: VisionAISettings) -> None:
+        self.settings: VisionAISettings = settings
+        self.container = Container()
+        self._register_settings()
+        self._register_runtime()
+        self._register_pipelines()
+
+    def _register_settings(self) -> None:
+        self.container.register(VisionAISettings, lambda c: self.settings)
+
+    def _register_runtime(self) -> None:
+        self.container.register(EngineRegistry, lambda c: EngineRegistry())
+        self.container.register(EventBus, lambda c: EventBus())
+        self.container.register(CommandBus, lambda c: CommandBus())
+        self.container.register(
+            LifecycleCoordinator,
+            lambda c: LifecycleCoordinator(c.resolve(EngineRegistry)),
+        )
+
+    def _register_pipelines(self) -> None:
+        self.container.register(PipelineRegistry, lambda c: PipelineRegistry())
+        self.container.register(
+            PipelineManager,
+            lambda c: PipelineManager(c.resolve(PipelineRegistry)),
+        )
+
+    @property
+    def registry(self) -> EngineRegistry:
+        """The shared engine registry."""
+        return self.container.resolve(EngineRegistry)
+
+    @property
+    def event_bus(self) -> EventBus:
+        """The shared in-process event bus."""
+        return self.container.resolve(EventBus)
+
+    @property
+    def command_bus(self) -> CommandBus:
+        """The shared in-process command bus."""
+        return self.container.resolve(CommandBus)
+
+    @property
+    def lifecycle(self) -> LifecycleCoordinator:
+        """The lifecycle coordinator bound to the shared registry."""
+        return self.container.resolve(LifecycleCoordinator)
+
+    @property
+    def pipeline_registry(self) -> PipelineRegistry:
+        """The shared pipeline registry."""
+        return self.container.resolve(PipelineRegistry)
+
+    @property
+    def pipeline_manager(self) -> PipelineManager:
+        """The pipeline manager bound to the shared registry."""
+        return self.container.resolve(PipelineManager)
+
+    def register_engine(
+        self,
+        engine_type: str,
+        engine_id: str,
+        engine: Any,
+        interface: Optional[type] = None,
+    ) -> None:
+        """Register a concrete engine in the registry and optionally the container.
+
+        The engine is registered under its type and identifier in the
+        ``EngineRegistry``. If ``interface`` is given, the same instance is
+        bound to that abstraction in the container so consumers can resolve
+        it through dependency injection.
+
+        Args:
+            engine_type: Engine type, validated against the known contracts.
+            engine_id: Unique identifier for this engine instance.
+            engine: The concrete engine instance.
+            interface: Optional contract abstraction to bind the instance to.
+        """
+        self.registry.register(engine_type, engine_id, engine)
+        if interface is not None:
+            self.container.register(interface, lambda c: engine)
+
+    def register_pipeline(self, definition: PipelineDefinition) -> None:
+        """Register a pipeline definition under its name."""
+        self.pipeline_registry.register(definition)
+
+    def register_adapter(self, interface: type, implementation: Any) -> None:
+        """Bind a port abstraction to a concrete adapter instance."""
+        self.container.register(interface, lambda c: implementation)
+
+
+def build_composition_root(
+    settings: Optional[VisionAISettings] = None,
+) -> CompositionRoot:
+    """Build a composition root with the provided or default settings."""
+    return CompositionRoot(settings or VisionAISettings())

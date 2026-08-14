@@ -80,6 +80,21 @@ class Container:
         self._singletons[abstraction] = instance
         return instance
 
+    def has(self, abstraction: type) -> bool:
+        """Return True if a binding or cached singleton exists for the abstraction.
+
+        Performs no resolution, so it never constructs the singleton.
+
+        Args:
+            abstraction: The abstraction to check.
+
+        Returns:
+            True if the abstraction is registered, False otherwise.
+        """
+        if abstraction is None:
+            return False
+        return abstraction in self._bindings or abstraction in self._singletons
+
     def reset(self) -> None:
         """Clear all cached singletons and bindings."""
         self._bindings.clear()
