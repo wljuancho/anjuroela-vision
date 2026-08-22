@@ -23,10 +23,11 @@ from app.application.use_cases.analyze_video import AnalyzeVideoUseCaseImpl
 from app.application.use_cases.interfaces import AnalyzeVideoUseCase
 from app.engines.detection import IDetectionEngine
 from app.engines.detection.headless import HeadlessDetectionEngine
+from app.engines.recognition import IRecognitionEngine
 from app.pipelines.builder import PipelineBuilder, PipelineDefinition
 from app.pipelines.manager import PipelineManager
 from app.pipelines.registry import PipelineRegistry
-from app.pipelines.steps import DetectionStep, IngestStep, SessionFinalizeStep
+from app.pipelines.steps import DetectionStep, IngestStep, RecognitionStep, SessionFinalizeStep
 
 from .command_bus import CommandBus
 from .container import Container
@@ -43,8 +44,13 @@ class CompositionRoot:
     same instances are shared across resolvers.
     """
 
-    def __init__(self, settings: VisionAISettings) -> None:
+    def __init__(
+        self,
+        settings: VisionAISettings,
+        recognition_engine: Optional[IRecognitionEngine] = None,
+    ) -> None:
         self.settings: VisionAISettings = settings
+        self._recognition_engine = recognition_engine
         self.container = Container()
         self._register_settings()
         self._register_runtime()
@@ -71,6 +77,13 @@ class CompositionRoot:
             HeadlessDetectionEngine(),
             IDetectionEngine,
         )
+        if self._recognition_engine is not None:
+            self.register_engine(
+                "recognition",
+                self._recognition_engine.engine_id,
+                self._recognition_engine,
+                IRecognitionEngine,
+            )
 
     def _register_pipelines(self) -> None:
         self.container.register(PipelineRegistry, lambda c: PipelineRegistry())
@@ -81,13 +94,14 @@ class CompositionRoot:
         self._register_analyze_pipeline()
 
     def _register_analyze_pipeline(self) -> None:
-        definition = (
+        builder = (
             PipelineBuilder("analyze")
             .add_step(IngestStep())
             .add_step(DetectionStep(self.container.resolve(IDetectionEngine)))
-            .add_step(SessionFinalizeStep("analyze"))
-            .build()
         )
+        if self.container.has(IRecognitionEngine):
+            builder.add_step(RecognitionStep(self.container.resolve(IRecognitionEngine)))
+        definition = builder.add_step(SessionFinalizeStep("analyze")).build()
         self.register_pipeline(definition)
 
     def _register_application(self) -> None:
@@ -166,6 +180,7 @@ class CompositionRoot:
 
 def build_composition_root(
     settings: Optional[VisionAISettings] = None,
+    recognition_engine: Optional[IRecognitionEngine] = None,
 ) -> CompositionRoot:
     """Build a composition root with the provided or default settings."""
-    return CompositionRoot(settings or VisionAISettings())
+    return CompositionRoot(settings or VisionAISettings(), recognition_engine)

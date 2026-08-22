@@ -6,6 +6,7 @@ for maintaining spatial awareness and memory of object positions.
 
 from .contracts import (
     ISpatialMemoryEngine,
+    ObjectPosition,
     SpatialMemoryInput,
     SpatialMemoryOutput,
     SpatialMemoryConfig,
@@ -27,10 +28,12 @@ from .entities import SpatialObject, SpatialZone, SpatialRelationship, SpatialMe
 from .repositories import ISpatialMemoryRepository
 from .services import SpatialMemoryServiceBase
 from .controllers import ISpatialMemoryController
+from .headless import HeadlessSpatialMemoryEngine, TemporalSpatialObservation
 
 __all__ = [
     # Interfaces
     "ISpatialMemoryEngine",
+    "ObjectPosition",
     "ISpatialMemoryRepository",
     "ISpatialMemoryController",
     # DTOs
@@ -59,4 +62,6 @@ __all__ = [
     "SpatialMemorySession",
     # Services
     "SpatialMemoryServiceBase",
+    "HeadlessSpatialMemoryEngine",
+    "TemporalSpatialObservation",
 ]

@@ -15,6 +15,7 @@ from .exceptions import EngineNotFoundError, EngineRegistrationError
 
 KNOWN_ENGINE_TYPES = frozenset({
     "detection",
+    "recognition",
     "tracking",
     "spatial_memory",
     "classification",

@@ -5,7 +5,7 @@ including interfaces, DTOs, events, and exceptions.
 """
 
 from .interfaces import ISpatialMemoryEngine
-from .dto import SpatialMemoryInput, SpatialMemoryOutput, SpatialMemoryConfig
+from .dto import ObjectPosition, SpatialMemoryInput, SpatialMemoryOutput, SpatialMemoryConfig
 from .events import (
     SpatialMemoryStarted,
     SpatialMemoryCompleted,
@@ -26,6 +26,7 @@ from .exceptions import (
 
 __all__ = [
     "ISpatialMemoryEngine",
+    "ObjectPosition",
     "SpatialMemoryInput",
     "SpatialMemoryOutput",
     "SpatialMemoryConfig",

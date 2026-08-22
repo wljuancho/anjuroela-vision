@@ -9,5 +9,6 @@ the completed ``Session`` for the run).
 from .detection import DetectionStep
 from .finalize import SessionFinalizeStep
 from .ingest import IngestStep
+from .recognition import RecognitionStep
 
-__all__ = ["DetectionStep", "IngestStep", "SessionFinalizeStep"]
+__all__ = ["DetectionStep", "IngestStep", "RecognitionStep", "SessionFinalizeStep"]

@@ -25,6 +25,7 @@ from .entities import Track, TrackingSession, TrackingStatistics
 from .repositories import ITrackingRepository
 from .services import TrackingServiceBase
 from .controllers import ITrackingController
+from .headless import HeadlessTrackingEngine
 
 __all__ = [
     # Interfaces
@@ -54,4 +55,5 @@ __all__ = [
     "TrackingStatistics",
     # Services
     "TrackingServiceBase",
+    "HeadlessTrackingEngine",
 ]

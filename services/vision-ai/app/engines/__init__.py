@@ -101,6 +101,15 @@ from .classification import (
     IClassificationController,
 )
 
+from .recognition import (
+    IRecognitionEngine,
+    RecognitionConfig,
+    RecognitionException,
+    RecognitionInput,
+    RecognitionInputException,
+    RecognitionOutput,
+)
+
 from .counting import (
     ICountingEngine,
     CountingInput,
@@ -370,6 +379,13 @@ __all__ = [
     "IClassificationRepository",
     "ClassificationServiceBase",
     "IClassificationController",
+    # Recognition Engine
+    "IRecognitionEngine",
+    "RecognitionInput",
+    "RecognitionOutput",
+    "RecognitionConfig",
+    "RecognitionException",
+    "RecognitionInputException",
     # Counting Engine
     "ICountingEngine",
     "CountingInput",

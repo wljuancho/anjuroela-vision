@@ -41,6 +41,8 @@ class ObjectPosition:
     confidence: float = 1.0
     velocity: Optional[List[float]] = None
     class_name: str = ""
+    zone_id: Optional[str] = None
+    state: str = "OBSERVED"
 
 
 @dataclass(frozen=True)
