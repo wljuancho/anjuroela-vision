@@ -1,0 +1,12 @@
+# Pesos y artefactos pesados: nunca versionados
+models/*
+!models/provenance.yaml
+
+# Imagenes sinteticas generadas: reproducibles via scripts/generate_dataset.py
+data/images/
+
+# Entorno virtual dedicado del benchmark
+.venv-benchmark/
+
+__pycache__/
+*.pyc

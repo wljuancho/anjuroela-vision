@@ -1,0 +1,53 @@
+# Procedencia y adquisicion de pesos del benchmark (tasks 4.1/5.1).
+# Fase 3: ONNX de estado A adquiridos localmente. SHA-256 y tamanos calculados
+# del archivo local (no estimados). Los ONNX se tratan como datos inertes; el
+# codigo de los modelos no se ejecuta por separado.
+version: 2
+models:
+- nombre: YOLOX-Nano
+  candidate: yolox-nano
+  role: detector
+  archivo_local: models/yolox_nano.onnx
+  url: https://github.com/Megvii-BaseDetection/YOLOX/releases/download/0.1.1rc0/yolox_nano.onnx
+  proveedor: Megvii-BaseDetection / YOLOX (GitHub Release 0.1.1rc0)
+  origen_oficial_o_tercero: oficial
+  licencia: Apache-2.0
+  sha256: c789161ed43c8269fcd4e67c67eeeb4e80c622da2eb296a20bc6007bd18a0b7d
+  tamano_bytes: 3659407
+  tamano_mb: 3.49
+  fecha_adquisicion: '2026-09-12'
+  input_esperado: 1x3x416x416 float32 NCHW (per auditoria; el grafo hace fe en reports/model_validation.md)
+  notas_de_procedencia: ONNX oficial preexportado del release 0.1.1rc0. No requiere
+    conversion.
+- nombre: PP-PicoDet-S-320
+  candidate: pp-picodet
+  role: detector
+  archivo_local: models/picodet_s_320_coco.onnx
+  url: https://paddledet.bj.bcebos.com/deploy/third_engine/picodet_s_320_coco.onnx
+  proveedor: PaddlePaddle / PaddleDetection (CDN oficial deploy/third_engine)
+  origen_oficial_o_tercero: oficial
+  licencia: Apache-2.0
+  sha256: d7852a1508b36bfc2739770ad52ff28bf81e219dc5c15dd7868d5ebdf007b6c8
+  tamano_bytes: 4040569
+  tamano_mb: 3.85
+  fecha_adquisicion: '2026-09-12'
+  input_esperado: 1x3x320x320 float32 NCHW (per auditoria)
+  notas_de_procedencia: ONNX oficial preexportado por PaddleDetection. URL antigua
+    de candidates.py (paddlemodels...tar.gz) devolvia 404; sustituida por la confirmada.
+- nombre: DINOv2 ViT-S/14
+  candidate: dino-v2-vits14
+  role: embedder
+  archivo_local: models/dinov2_vits14.onnx
+  url: https://huggingface.co/sefaburak/dinov2-small-onnx/resolve/main/dinov2_vits14.onnx
+  proveedor: HuggingFace repo `sefaburak/dinov2-small-onnx` (artefacto preexportado
+    de terceros)
+  origen_oficial_o_tercero: tercero
+  licencia: Apache-2.0
+  sha256: 4df36ef0716a8f17d984fc7546a3a5d670fda6911eb298592250cb9e26756063
+  tamano_bytes: 86644121
+  tamano_mb: 82.63
+  fecha_adquisicion: '2026-09-12'
+  input_esperado: 1x3x224x224 float32 NCHW (per auditoria)
+  notas_de_procedencia: Artefacto ONNX PREEXPORTADO DE TERCEROS, NO una distribucion
+    ONNX oficial de Meta. El checkpoint original DINOv2 de Meta es Apache-2.0; el
+    repo HF declara la misma licencia.

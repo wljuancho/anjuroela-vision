@@ -1,0 +1,460 @@
+{
+  "schema_version": 1,
+  "benchmark": "vision-ai-benchmark-etapa-0",
+  "generated_at": "2026-09-13T01:44:05.676291+00:00",
+  "environment": {
+    "python": "3.14.5",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "machine": "AMD64",
+    "cpu_name": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+    "cpu_count": 8,
+    "ram_total_mb": 7991.3,
+    "execution_provider": "CPUExecutionProvider",
+    "onnxruntime": "1.29.0",
+    "execution_providers_available": [
+      "AzureExecutionProvider",
+      "CPUExecutionProvider"
+    ],
+    "candidate_additions": [
+      "mobilenet-v3-large: candidata adicional documentada (task 5.3), claramente mas ligera que CLIP ViT-B/32 (151MB) y DINOv2 ViT-S/14 (43MB); 1280-dim (reducible a 512); Apache-2.0; idonea para CPU/edge y ONNX->TFLite/LiteRT."
+    ]
+  },
+  "protocol": {
+    "warmup": 3,
+    "repetitions": 30,
+    "input_resolution": "640x640"
+  },
+  "detectors": {},
+  "embedders": {},
+  "vector_search": {
+    "catalogo-5000x1-dot": [
+      {
+        "candidate": "catalogo-5000x1-dot",
+        "references": 5000,
+        "queries": 1,
+        "top_k": 5,
+        "similarity": "dot",
+        "dim": 512,
+        "execution_provider": "CPU (NumPy)",
+        "metrics": {
+          "warmup_runs": 1,
+          "repetitions_run": 10,
+          "load_ms": 0.0,
+          "mean_ms": 2.017,
+          "min_ms": 1.128,
+          "max_ms": 3.445,
+          "p50_ms": 1.497,
+          "p95_ms": 3.382,
+          "fps": 495.675,
+          "samples": [
+            1.511,
+            1.128,
+            1.286,
+            1.439,
+            1.228,
+            1.484,
+            2.776,
+            3.304,
+            3.445,
+            2.574
+          ],
+          "peak_ram_mb": 46.15,
+          "avg_ram_mb": 46.15,
+          "cpu_percent": 0.0
+        },
+        "observaciones": "baseline exacta NumPy en proceso, sin servidor vectorial"
+      },
+      {
+        "candidate": "catalogo-5000x1-dot",
+        "references": 5000,
+        "queries": 1,
+        "top_k": 5,
+        "similarity": "dot",
+        "dim": 512,
+        "execution_provider": "CPU (NumPy)",
+        "metrics": {
+          "warmup_runs": 1,
+          "repetitions_run": 10,
+          "load_ms": 0.0,
+          "mean_ms": 1.066,
+          "min_ms": 0.693,
+          "max_ms": 2.613,
+          "p50_ms": 0.851,
+          "p95_ms": 2.174,
+          "fps": 938.042,
+          "samples": [
+            0.839,
+            0.864,
+            0.747,
+            0.897,
+            0.693,
+            0.694,
+            0.879,
+            0.798,
+            1.638,
+            2.613
+          ],
+          "peak_ram_mb": 46.31,
+          "avg_ram_mb": 46.31,
+          "cpu_percent": 0.0
+        },
+        "observaciones": "baseline exacta NumPy en proceso, sin servidor vectorial"
+      }
+    ],
+    "catalogo-5000x5-dot": [
+      {
+        "candidate": "catalogo-5000x5-dot",
+        "references": 5000,
+        "queries": 5,
+        "top_k": 5,
+        "similarity": "dot",
+        "dim": 512,
+        "execution_provider": "CPU (NumPy)",
+        "metrics": {
+          "warmup_runs": 1,
+          "repetitions_run": 10,
+          "load_ms": 0.0,
+          "mean_ms": 7.715,
+          "min_ms": 4.742,
+          "max_ms": 13.162,
+          "p50_ms": 7.234,
+          "p95_ms": 11.893,
+          "fps": 129.62,
+          "samples": [
+            8.826,
+            6.975,
+            6.607,
+            5.191,
+            5.422,
+            7.493,
+            13.162,
+            8.388,
+            10.342,
+            4.742
+          ],
+          "peak_ram_mb": 52.07,
+          "avg_ram_mb": 52.05,
+          "cpu_percent": 689.3
+        },
+        "observaciones": "baseline exacta NumPy en proceso, sin servidor vectorial"
+      },
+      {
+        "candidate": "catalogo-5000x5-dot",
+        "references": 5000,
+        "queries": 5,
+        "top_k": 5,
+        "similarity": "dot",
+        "dim": 512,
+        "execution_provider": "CPU (NumPy)",
+        "metrics": {
+          "warmup_runs": 1,
+          "repetitions_run": 10,
+          "load_ms": 0.0,
+          "mean_ms": 4.112,
+          "min_ms": 2.952,
+          "max_ms": 8.957,
+          "p50_ms": 3.56,
+          "p95_ms": 7.122,
+          "fps": 243.217,
+          "samples": [
+            2.952,
+            3.251,
+            3.017,
+            3.425,
+            3.54,
+            4.878,
+            8.957,
+            3.58,
+            3.914,
+            3.6
+          ],
+          "peak_ram_mb": 52.13,
+          "avg_ram_mb": 52.13,
+          "cpu_percent": 0.0
+        },
+        "observaciones": "baseline exacta NumPy en proceso, sin servidor vectorial"
+      }
+    ],
+    "catalogo-5000x1-cosine": [
+      {
+        "candidate": "catalogo-5000x1-cosine",
+        "references": 5000,
+        "queries": 1,
+        "top_k": 5,
+        "similarity": "cosine",
+        "dim": 512,
+        "execution_provider": "CPU (NumPy)",
+        "metrics": {
+          "warmup_runs": 1,
+          "repetitions_run": 10,
+          "load_ms": 0.0,
+          "mean_ms": 31.718,
+          "min_ms": 18.785,
+          "max_ms": 58.741,
+          "p50_ms": 29.992,
+          "p95_ms": 50.639,
+          "fps": 31.528,
+          "samples": [
+            34.44,
+            22.582,
+            32.38,
+            58.741,
+            40.736,
+            29.39,
+            20.708,
+            30.594,
+            28.82,
+            18.785
+          ],
+          "peak_ram_mb": 61.85,
+          "avg_ram_mb": 58.39,
+          "cpu_percent": 50.8
+        },
+        "observaciones": "baseline exacta NumPy en proceso, sin servidor vectorial"
+      },
+      {
+        "candidate": "catalogo-5000x1-cosine",
+        "references": 5000,
+        "queries": 1,
+        "top_k": 5,
+        "similarity": "cosine",
+        "dim": 512,
+        "execution_provider": "CPU (NumPy)",
+        "metrics": {
+          "warmup_runs": 1,
+          "repetitions_run": 10,
+          "load_ms": 0.0,
+          "mean_ms": 16.99,
+          "min_ms": 13.472,
+          "max_ms": 20.917,
+          "p50_ms": 16.738,
+          "p95_ms": 20.727,
+          "fps": 58.857,
+          "samples": [
+            20.494,
+            13.472,
+            20.917,
+            14.393,
+            18.701,
+            13.812,
+            20.264,
+            15.221,
+            18.254,
+            14.373
+          ],
+          "peak_ram_mb": 61.93,
+          "avg_ram_mb": 58.64,
+          "cpu_percent": 0.0
+        },
+        "observaciones": "baseline exacta NumPy en proceso, sin servidor vectorial"
+      }
+    ],
+    "catalogo-5000x5-cosine": [
+      {
+        "candidate": "catalogo-5000x5-cosine",
+        "references": 5000,
+        "queries": 5,
+        "top_k": 5,
+        "similarity": "cosine",
+        "dim": 512,
+        "execution_provider": "CPU (NumPy)",
+        "metrics": {
+          "warmup_runs": 1,
+          "repetitions_run": 10,
+          "load_ms": 0.0,
+          "mean_ms": 74.193,
+          "min_ms": 60.855,
+          "max_ms": 84.781,
+          "p50_ms": 73.296,
+          "p95_ms": 83.849,
+          "fps": 13.478,
+          "samples": [
+            73.246,
+            76.351,
+            84.781,
+            60.855,
+            73.347,
+            68.536,
+            68.437,
+            72.088,
+            81.577,
+            82.708
+          ],
+          "peak_ram_mb": 61.95,
+          "avg_ram_mb": 56.96,
+          "cpu_percent": 95.31
+        },
+        "observaciones": "baseline exacta NumPy en proceso, sin servidor vectorial"
+      },
+      {
+        "candidate": "catalogo-5000x5-cosine",
+        "references": 5000,
+        "queries": 5,
+        "top_k": 5,
+        "similarity": "cosine",
+        "dim": 512,
+        "execution_provider": "CPU (NumPy)",
+        "metrics": {
+          "warmup_runs": 1,
+          "repetitions_run": 10,
+          "load_ms": 0.0,
+          "mean_ms": 20.675,
+          "min_ms": 15.281,
+          "max_ms": 26.348,
+          "p50_ms": 20.587,
+          "p95_ms": 25.562,
+          "fps": 48.369,
+          "samples": [
+            17.151,
+            22.784,
+            18.391,
+            24.249,
+            15.929,
+            24.602,
+            15.281,
+            24.304,
+            17.707,
+            26.348
+          ],
+          "peak_ram_mb": 61.93,
+          "avg_ram_mb": 57.45,
+          "cpu_percent": 104.4
+        },
+        "observaciones": "baseline exacta NumPy en proceso, sin servidor vectorial"
+      }
+    ]
+  },
+  "licenses": {
+    "yolox-nano": {
+      "license": "Apache-2.0",
+      "implicaciones_comerciales": "permitido",
+      "permiso_distribucion": "permitido (Apache-2.0)",
+      "permiso_produccion": "permitido",
+      "android_compat": "viable ONNX->TFLite/LiteRT, FP32; INT8 requiere calibracion",
+      "solo_benchmark_reference": false
+    },
+    "rtmdet-tiny": {
+      "license": "Apache-2.0",
+      "implicaciones_comerciales": "permitido",
+      "permiso_distribucion": "permitido (Apache-2.0)",
+      "permiso_produccion": "permitido",
+      "android_compat": "viable ONNX->TFLite/LiteRT; estructuras post-proceso a adaptar",
+      "solo_benchmark_reference": false
+    },
+    "pp-picodet": {
+      "license": "Apache-2.0",
+      "implicaciones_comerciales": "permitido",
+      "permiso_distribucion": "permitido (Apache-2.0)",
+      "permiso_produccion": "permitido",
+      "android_compat": "muy viable ONNX->TFLite/LiteRT; disenado para edge/ARM",
+      "solo_benchmark_reference": false
+    },
+    "yolov8n-agpl-reference": {
+      "license": "AGPL-3.0",
+      "implicaciones_comerciales": "PROHIBIDO (AGPL-3.0)",
+      "permiso_distribucion": "prohibido como dependencia de produccion; solo benchmark",
+      "permiso_produccion": "PROHIBIDO (AGPL-3.0)",
+      "android_compat": "viable tecnicamente ONNX->TFLite pero descartado por licencia",
+      "solo_benchmark_reference": true
+    },
+    "dino-v2-vits14": {
+      "license": "Apache-2.0",
+      "implicaciones_comerciales": "permitido",
+      "permiso_distribucion": "permitido (Apache-2.0)",
+      "permiso_produccion": "permitido",
+      "android_compat": "viable ONNX->TFLite/LiteRT, FP32; INT8 con calibracion",
+      "solo_benchmark_reference": false
+    },
+    "clip-vit-b32": {
+      "license": "MIT",
+      "implicaciones_comerciales": "permitido",
+      "permiso_distribucion": "permitido (MIT)",
+      "permiso_produccion": "permitido",
+      "android_compat": "viable ONNX->TFLite/LiteRT; careful con ops no soportadas",
+      "solo_benchmark_reference": false
+    },
+    "mobilenet-v3-large": {
+      "license": "Apache-2.0",
+      "implicaciones_comerciales": "permitido",
+      "permiso_distribucion": "permitido (Apache-2.0)",
+      "permiso_produccion": "permitido",
+      "android_compat": "excelente: disenado para movil/edge; ONNX->TFLite/LiteRT, INT8 muy viable",
+      "solo_benchmark_reference": false
+    }
+  },
+  "costs": {
+    "economic_model": "open-source",
+    "uses_cloud": false,
+    "vector_servers": false,
+    "local_execution": true,
+    "note": "Todo open source, gratuito y ejecucion local. Sin APIs comerciales, SaaS, cloud ni servidores vectoriales dedicados."
+  },
+  "android_portability": {
+    "yolox-nano": {
+      "ruta_conversion": "ONNX -> TFLite/LiteRT via onnx2tf o ai-edge-litert; entrada 1x3x640x640",
+      "tamano_esperado_mb": "~3.8 (FP32); ~1.0-1.5 con INT8 (pesos)",
+      "cuantizacion_int8": "viable con calibracion sobre conjunto de datos representativo; activaciones requieren calibracion robusta para evitar perdida",
+      "compatibilidad": "buena: backbone ligero, ops estandar (Conv/BN/ReLU, SiLU soportado en LiteRT moderno)",
+      "restricciones": "los modulos custom post-proceso (Decode) deben reimplementarse en el app Android o ejecutarse en NPU/CPU",
+      "licencia": "Apache-2.0"
+    },
+    "rtmdet-tiny": {
+      "ruta_conversion": "ONNX -> TFLite/LiteRT via onnx2tf; entrada 1x3x640x640",
+      "tamano_esperado_mb": "~4.9 (FP32); ~1.5-2.0 con INT8",
+      "cuantizacion_int8": "viable; tener cuidado con dynamic shapes del decode y con Gather/Resize no totalmente soportados en algunas versiones LiteRT",
+      "compatibilidad": "aceptable; estructura RTMDet usa repetidos bloques estandar",
+      "restricciones": "decode de cajas requiere implementacion manual en Android; cuantizacion puede afectar mapas de atencion pequenos",
+      "licencia": "Apache-2.0"
+    },
+    "pp-picodet": {
+      "ruta_conversion": "ONNX -> TFLite/LiteRT via Paddle2ONNX -> onnx2tf; ideal a 320x320 para movil",
+      "tamano_esperado_mb": "~4.6 (FP32, 320); ~1.5 con INT8",
+      "cuantizacion_int8": "muy viable; PP-PicoDet esta disenado para edge/ARM; referencias oficiales muestran INT8 a 320x320",
+      "compatibilidad": "excelente para Android/TFTLite; post-proceso NMS simple",
+      "restricciones": "requiere configurar el decoder NMS de Paddle en el lado Android",
+      "licencia": "Apache-2.0"
+    },
+    "yolov8n-agpl-reference": {
+      "ruta_conversion": "ONNX -> TFLite/LiteRT tecnicamente viable, pero NO recomendado por licencia",
+      "tamano_esperado_mb": "~6.2 (FP32); ~2.5 con INT8",
+      "cuantizacion_int8": "viable tecnicamente",
+      "compatibilidad": "alta tecnicamente",
+      "restricciones": "AGPL-3.0: NO usar como dependencia de produccion ni en APK comercial. Solo referencia de benchmark.",
+      "licencia": "AGPL-3.0"
+    },
+    "dino-v2-vits14": {
+      "ruta_conversion": "ONNX -> TFLite/LiteRT via onnx2tf; entrada 1x3x224x224",
+      "tamano_esperado_mb": "~43 (FP32); ~11-14 con INT8 (pesos)",
+      "cuantizacion_int8": "viable; vit small, activaciones trim en FP32 y pesos INT8 para ahorrar",
+      "compatibilidad": "aceptable; requiere capa de extraccion del CLS token o mean-pooling en lado Android",
+      "restricciones": "ViT puede tener ops (LayerNorm, MatMul) bien soportadas en LiteRT; el post-proceso de 'segment/CLS' debe hacerse fuera",
+      "licencia": "Apache-2.0"
+    },
+    "clip-vit-b32": {
+      "ruta_conversion": "ONNX -> TFLite/LiteRT; entrada 1x3x224x224",
+      "tamano_esperado_mb": "~151 (FP32); ~40-50 con INT8",
+      "cuantizacion_int8": "viable pero pierde precision si activaciones no estan calibradas; usar FP16 en GPU o INT8 con calibracion cuidadosa",
+      "compatibilidad": "aceptable; red mas grande y mas pesada para 8 GB de RAM de desarrollo",
+      "restricciones": "es el candidato mas pesado; en Android puede requerir GPU/NPU o cuantizacion agresiva",
+      "licencia": "MIT"
+    },
+    "mobilenet-v3-large": {
+      "ruta_conversion": "ONNX -> TFLite/LiteRT via onnx2tf; entrada 1x3x224x224; disenado para movil",
+      "tamano_esperado_mb": "~18 (FP32); ~4-5 con INT8",
+      "cuantizacion_int8": "muy viable y recomendada; backbone pensado para edge, minima perdida con calibracion",
+      "compatibilidad": "excelente para Android/TFLite; GLU/SE bloque estandar, ops soportadas",
+      "restricciones": "salida 1280-dim; para bajar a 512-dim requiere capa de pooling/reduccion en el app o usar 1280-dim",
+      "licencia": "Apache-2.0"
+    }
+  },
+  "observations": [
+    "Desviacion de protocolo: rtmdet-tiny no ofrece exportacion ONNX directa descargable; origen https://download.openmmlab.com/mmdetection/v3.0/rtmdet/rtmdet_tiny_8xb32-300e_coco/rtmdet_tiny_8xb32-300e_coco_20220902_112414-78e30dcc.pth es rtmdet_tiny.onnx (.pth/.pt) y requiere conversion con torch (fuera de alcance del venv de benchmark). Medido en su runtime nativo u omitido segun viabilidad.",
+    "Desviacion de protocolo: clip-vit-b32 no ofrece exportacion ONNX directa descargable; origen https://openaipublic.azureedge.net/clip/models/40d365715913c9da98579312b702a82c18be219cc2a73407c4526f58eba950af/ViT-B-32.pt es clip_vit_b32.onnx (.pth/.pt) y requiere conversion con torch (fuera de alcance del venv de benchmark). Medido en su runtime nativo u omitido segun viabilidad.",
+    "Escenario opcional de 25.000 vectores NO ejecutado (fuera del minimo exigido).",
+    "OpenVINO Execution Provider NO disponible en este entorno (providers disponibles: AzureExecutionProvider, CPUExecutionProvider). Se usa fallback CPU de ONNX Runtime garantizado; la no viabilidad queda documentada sin descartar ningun candidato.",
+    "Fase 3 completada: modelos ONNX de estado A YOLOX-Nano, PP-PicoDet-S-320 y DINOv2 ViT-S/14 adquiridos, con integridad registrada en models/provenance.yaml y validacion del grafo en reports/model_validation.md.",
+    "Detectores adquiridos pero SIN medicion ejecutada (task 4.2 pendiente): yolox-nano, pp-picodet. rtmdet-tiny pendiente de adquisicion: requiere conversion con PyTorch + MMDeploy (fuera del alcance de este venv).",
+    "Referencia AGPL (YOLOv8n) NO descargada en esta fase: existe ONNX directo en ultralytics/assets, pero por alcance (solo estado A) y licencia la decision de adquirirla para 4.3 queda diferida."
+  ],
+  "disclaimer": "BENCHMARK != PRODUCCION. Resultados sobre hardware de desarrollo."
+}

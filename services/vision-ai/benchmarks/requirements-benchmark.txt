@@ -1,0 +1,20 @@
+# Manifiesto EXCLUSIVO del benchmark ETAPA 0 (vision-ai-vision-benchmark).
+# NO es el requirements.txt productivo; nada de esto debe entrar a produccion.
+# Instalar solo en: benchmarks/.venv-benchmark
+
+numpy>=2.0
+psutil>=5.9
+pillow>=10.0
+onnxruntime>=1.19
+onnx>=1.16
+pyyaml>=6.0
+
+# --- Opcionales (instalar solo si son viables en esta maquina) ---
+# Aceleracion Intel iGPU via ONNX Runtime:
+# onnxruntime-openvino>=2025.0
+# Indices vectoriales ligeros opcionales (la baseline exacta es NumPy):
+# faiss-cpu
+# hnswlib
+
+# --- Referencia AGPL: NUNCA instalar en produccion ---
+# ultralytics>=8.0  # AGPL-3.0 - SOLO referencia comparativa del benchmark
