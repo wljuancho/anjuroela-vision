@@ -11,8 +11,6 @@ para ejercitar runtime/latencia/memoria/tamaño, NO para evaluar precisión.
 
 from __future__ import annotations
 
-import math
-import os
 import random
 from pathlib import Path
 

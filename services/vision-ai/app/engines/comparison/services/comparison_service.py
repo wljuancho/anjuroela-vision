@@ -5,15 +5,11 @@ Base service class for comparison engine operations.
 
 from abc import abstractmethod
 from typing import Any, Dict, List, Optional
-from uuid import UUID
 
-from ...shared.interfaces import IEngine
 from ..contracts.dto.comparison_dto import ComparisonInput, ComparisonOutput, ComparisonConfig
 from ..contracts.exceptions.comparison_exceptions import (
-    ComparisonException,
     ComparisonProcessingException,
 )
-from ..entities.comparison_entity import ComparisonResult
 
 
 class ComparisonService:

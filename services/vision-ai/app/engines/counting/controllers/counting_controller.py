@@ -4,7 +4,7 @@ Controller interface for orchestrating counting operations.
 """
 
 from abc import ABC, abstractmethod
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
 from uuid import UUID
 
 from ..contracts.dto import CountingInput, CountingOutput

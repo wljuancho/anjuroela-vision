@@ -4,17 +4,14 @@ Base service class for learning engine operations.
 """
 
 from abc import abstractmethod
-from typing import Any, Dict, List, Optional
-from uuid import UUID
+from typing import Any, Dict, Optional
 
-from ...shared.interfaces import IEngine
 from ..contracts.dto.learning_dto import LearningInput, LearningOutput, LearningConfig
 from ..contracts.exceptions.learning_exceptions import (
-    LearningException,
     LearningProcessingException,
     LearningSessionNotFoundException,
 )
-from ..entities.learning_entity import LearningResult, LearningSessionEntity
+from ..entities.learning_entity import LearningSessionEntity
 
 
 class LearningService:

@@ -4,7 +4,7 @@ Controller contract for training operations.
 """
 
 from abc import abstractmethod
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 
 from ...shared.interfaces import IController
 from ..contracts.dto.training_dto import TrainingInput, TrainingOutput

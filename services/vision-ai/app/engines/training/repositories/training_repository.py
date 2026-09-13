@@ -4,7 +4,7 @@ Repository contract for training operations.
 """
 
 from abc import abstractmethod
-from typing import Dict, List, Optional
+from typing import List, Optional
 
 from ...shared.interfaces import IRepository
 from ..entities.training_entity import TrainingResult, TrainingJobEntity, Checkpoint

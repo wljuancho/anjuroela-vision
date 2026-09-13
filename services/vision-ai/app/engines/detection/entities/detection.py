@@ -5,10 +5,10 @@ Domain entities for the detection engine.
 
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
 from uuid import UUID, uuid4
 
-from ...shared.dto import DetectedObject, BoundingBox
+from ...shared.dto import DetectedObject
 
 
 @dataclass

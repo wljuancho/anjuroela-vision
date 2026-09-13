@@ -4,17 +4,14 @@ Base service class for training engine operations.
 """
 
 from abc import abstractmethod
-from typing import Any, Dict, List, Optional
-from uuid import UUID
+from typing import Any, Dict, Optional
 
-from ...shared.interfaces import IEngine
 from ..contracts.dto.training_dto import TrainingInput, TrainingOutput, TrainingConfig
 from ..contracts.exceptions.training_exceptions import (
-    TrainingException,
     TrainingProcessingException,
     TrainingJobNotFoundException,
 )
-from ..entities.training_entity import TrainingResult, TrainingJobEntity
+from ..entities.training_entity import TrainingJobEntity
 
 
 class TrainingService:

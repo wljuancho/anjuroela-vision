@@ -19,8 +19,6 @@ from benchlib.candidates import MODELS_DIR, DETECTORS  # noqa: E402
 from benchlib.protocol import measure_times, timed  # noqa: E402
 from benchlib.metrics import peak_ram_and_cpu  # noqa: E402
 from benchlib.runner import (  # noqa: E402
-    REPORTS_DIR,
-    RESULTS_PATH,
     add_observation,
     add_run,
     load_results,

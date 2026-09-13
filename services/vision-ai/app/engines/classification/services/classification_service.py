@@ -4,8 +4,7 @@ Base service class for classification engine operations.
 """
 
 from abc import ABC, abstractmethod
-from typing import Any, Dict, List, Optional
-from uuid import UUID
+from typing import Any, Dict, List
 
 from ..contracts.interfaces.classification_engine import IClassificationEngine
 from ..contracts.dto import ClassificationInput, ClassificationOutput, ClassificationConfig

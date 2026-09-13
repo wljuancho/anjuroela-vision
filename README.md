@@ -1,4 +1,4 @@
-# Angel Vision
+# Anjuroela Vision
 
 Plataforma empresarial de visión artificial para validar devoluciones de mercancía.
 

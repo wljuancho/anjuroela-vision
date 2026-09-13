@@ -4,7 +4,7 @@ Base service class for tracking engine operations.
 """
 
 from abc import ABC, abstractmethod
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 from uuid import UUID
 
 from ..contracts.interfaces.tracking_engine import ITrackingEngine

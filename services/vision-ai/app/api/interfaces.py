@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any, Callable, Optional, Protocol, Type, TypeVar, runtime_checkable
+from typing import Any, Callable, Protocol, Type, TypeVar, runtime_checkable
 
 T = TypeVar("T")
 

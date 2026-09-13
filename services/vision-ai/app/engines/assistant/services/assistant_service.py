@@ -5,16 +5,13 @@ Base service class for assistant engine operations.
 
 from abc import abstractmethod
 from typing import Any, Dict, List, Optional
-from uuid import UUID
 
-from ...shared.interfaces import IEngine
 from ..contracts.dto.assistant_dto import AssistantInput, AssistantOutput, AssistantConfig
 from ..contracts.exceptions.assistant_exceptions import (
-    AssistantException,
     AssistantProcessingException,
     ConversationNotFoundException,
 )
-from ..entities.assistant_entity import AssistantResponse, Conversation
+from ..entities.assistant_entity import Conversation
 
 
 class AssistantService:

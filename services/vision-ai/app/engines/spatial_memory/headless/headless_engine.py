@@ -8,7 +8,6 @@ from typing import Any, Dict, List, Optional
 from uuid import UUID, uuid4
 
 from app.engines.spatial_memory.contracts.dto import (
-    ObjectPosition,
     SpatialMemoryInput,
     SpatialMemoryOutput,
 )

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any, Protocol, runtime_checkable
+from typing import Protocol, runtime_checkable
 
 from app.core.domain.entities.session import Session
 from app.application.dto import AnalyzeVideoRequest, SessionResults

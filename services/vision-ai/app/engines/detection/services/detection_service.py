@@ -4,8 +4,7 @@ Base service class for detection engine operations.
 """
 
 from abc import ABC, abstractmethod
-from typing import Any, Dict, List, Optional
-from uuid import UUID
+from typing import Any, Dict, List
 
 from ..contracts.interfaces.detection_engine import IDetectionEngine
 from ..contracts.dto import DetectionInput, DetectionOutput, DetectionConfig

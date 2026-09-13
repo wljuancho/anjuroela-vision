@@ -14,7 +14,6 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any, Dict, List, Optional, Tuple
 
-from .builder import PipelineDefinition
 from .context import PipelineContext
 from .exceptions import PipelineRunError
 from .registry import PipelineRegistry

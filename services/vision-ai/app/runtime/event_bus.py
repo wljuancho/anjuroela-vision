@@ -11,7 +11,7 @@ from __future__ import annotations
 import asyncio
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Any, Awaitable, Callable, Dict, List, Optional, Set, Type, Union
+from typing import Any, Awaitable, Callable, Dict, List, Optional, Set, Union
 from uuid import uuid4
 
 EventHandler = Callable[[Any], Awaitable[None]]

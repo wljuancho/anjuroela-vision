@@ -8,7 +8,6 @@ advertencia BENCHMARK != PRODUCCION.
 from __future__ import annotations
 
 import datetime
-import os
 from typing import Any
 
 
@@ -203,10 +202,3 @@ def build_report(results: dict) -> str:
     lines.append("")
 
     return "\n".join(lines)
-
-
-def write_report(results: dict, path: str) -> str:
-    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
-    with open(path, "w", encoding="utf-8") as fh:
-        fh.write(build_report(results))
-    return path

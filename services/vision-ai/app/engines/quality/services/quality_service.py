@@ -5,16 +5,12 @@ Base service class for quality engine operations.
 
 from abc import abstractmethod
 from typing import Any, Dict, List, Optional
-from uuid import UUID
 
-from ...shared.interfaces import IEngine
 from ..contracts.dto.quality_dto import QualityInput, QualityOutput, QualityConfig
 from ..contracts.exceptions.quality_exceptions import (
-    QualityException,
     QualityProcessingException,
     MetricNotSupportedError,
 )
-from ..entities.quality_entity import QualityAssessment, QualityIssueEntity
 
 
 class QualityService:

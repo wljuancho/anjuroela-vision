@@ -4,8 +4,7 @@ Base service class for counting engine operations.
 """
 
 from abc import ABC, abstractmethod
-from typing import Any, Dict, List, Optional
-from uuid import UUID
+from typing import Any, Dict, Optional
 
 from ..contracts.interfaces.counting_engine import ICountingEngine
 from ..contracts.dto import CountingInput, CountingOutput, CountingConfig

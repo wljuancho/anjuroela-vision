@@ -28,16 +28,6 @@ RESULT_SCHEMA = {
     "disclaimer": "BENCHMARK != PRODUCCION. Resultados sobre hardware de desarrollo.",
 }
 
-# Nombre canonico del campo de manifest en cada imagen.
-DATASET_MANIFEST_FIELD = "manifest.yaml"
-
-
-def default_schema() -> dict:
-    import copy
-
-    return copy.deepcopy(RESULT_SCHEMA)
-
-
 def ensure_parent(path: str) -> None:
     parent = os.path.dirname(os.path.abspath(path))
     os.makedirs(parent, exist_ok=True)
