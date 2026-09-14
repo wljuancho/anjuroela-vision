@@ -2,7 +2,7 @@
 
 The fake ``ComputeRuntimePort`` mirrors the existing in-process pattern in
 ``tests/adapters/compute_runtime.py``: no real backend is required. Coverage:
-preprocessing numerics, the pending-decode contract, threshold handling,
+preprocessing numerics, the decoded-detections contract, threshold handling,
 missing-frame_data error, batch processing, lifecycle, and adapter failure
 mapping.
 """
@@ -79,6 +79,19 @@ def _input(request_id: str = "req-1", *, frame_data=None, frame=None, **kwargs) 
         frame_data=frame_data,
         **kwargs,
     )
+
+
+def _raw_with_candidate() -> np.ndarray:
+    """A real-shaped raw tensor with one strong candidate at grid cell (20, 20)."""
+    raw = np.zeros((1, 3549, 85), dtype=np.float32)
+    row = 20 * 52 + 20
+    raw[0, row, 0] = 0.5
+    raw[0, row, 1] = 0.5
+    raw[0, row, 2] = float(np.log(40.0 / 8.0))
+    raw[0, row, 3] = float(np.log(40.0 / 8.0))
+    raw[0, row, 4] = 0.9
+    raw[0, row, 5] = 1.0
+    return raw
 
 
 class TestPreprocessing:
@@ -164,7 +177,7 @@ class TestEngineContract:
                 _input(frame=frame, frame_data=bytes(48))
             )
 
-    async def test_detect_returns_empty_decode_pending(self) -> None:
+    async def test_detect_zero_candidates_returns_empty_decoded(self) -> None:
         fake = FakeComputeRuntime()
         engine = _engine(fake)
         await engine.initialize({})
@@ -172,9 +185,27 @@ class TestEngineContract:
         assert result.detected_objects == []
         assert result.total_detections == 0
         assert result.model_version == "yolox-nano"
-        assert result.metadata["decode"] == "pending"
+        assert result.metadata["decode"] == "decoded"
         assert result.frame_reference.width == 16
         assert len(fake.calls) == 1
+
+    async def test_detect_decodes_candidates_into_contract(self) -> None:
+        fake = FakeComputeRuntime(raw=_raw_with_candidate())
+        engine = _engine(fake)
+        await engine.initialize({})
+        result = await engine.detect(_input(frame_data=_frame(16, 16)))
+        assert result.metadata["decode"] == "decoded"
+        assert result.total_detections == 1
+        assert len(result.detected_objects) == 1
+        obj = result.detected_objects[0]
+        assert obj.class_id == 0
+        assert obj.class_name == "person"
+        assert obj.confidence == pytest.approx(0.9)
+        x, y, w, h = obj.bounding_box
+        assert x == pytest.approx((144 - 0) / 26)
+        assert y == pytest.approx((144 - 0) / 26)
+        assert 0 <= x <= 16 and 0 <= y <= 16
+        assert w > 0 and h > 0
 
     async def test_detect_batch_produces_one_output_per_input(self) -> None:
         fake = FakeComputeRuntime()
@@ -202,9 +233,12 @@ class TestEngineContract:
         with pytest.raises(DetectionInputException):
             await engine.set_confidence_threshold(-0.1)
 
-    async def test_supported_classes_empty_while_decode_pending(self) -> None:
+    async def test_supported_classes_return_model_labels(self) -> None:
         engine = _engine(FakeComputeRuntime())
-        assert await engine.get_supported_classes() == []
+        classes = await engine.get_supported_classes()
+        assert len(classes) == 80
+        assert classes[0] == "person"
+        assert "bicycle" in classes
 
 
 class TestFailureMapping:

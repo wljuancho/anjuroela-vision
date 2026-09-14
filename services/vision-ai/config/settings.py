@@ -97,7 +97,7 @@ class ComputeSettings(BaseSettings):
     )
     nms_threshold: float = Field(
         default=0.4,
-        description="NMS threshold reserved for the pending YOLOX decoder",
+        description="NMS IoU threshold used by the real YOLOX decoder",
     )
 
     @field_validator("runtime")

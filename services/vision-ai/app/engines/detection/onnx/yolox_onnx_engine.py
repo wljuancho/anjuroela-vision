@@ -2,19 +2,11 @@
 
 Runs genuine ONNX inference through an ``OnnxRuntimeComputeRuntimeAdapter``
 (default) or any injected ``ComputeRuntimePort``. The engine owns model
-pre/post-processing; the runtime adapter owns the session lifecycle.
-
-.. note:: YOLOX decoder contract (PENDING — do not improvise)
-   The YOLOX-Nano graph emits a raw tensor of shape ``(1, 3549, 85)``:
-   3549 candidate boxes across the three FPN strides (13^2 + 26^2 + 52^2)
-   and 85 values per candidate (4 bbox + 1 objectness + 80 COCO class
-   scores). No decode/grid-decode/NMS implementation exists in this repo, so
-   this change keeps ``detect`` faithful but honest: it executes real
-   inference and returns an empty detection list flagged
-   ``metadata["decode"] == "pending"``. Implementing decode is a follow-up
-   change (see ``openspec/changes/vision-ai-real-compute-runtime/specs/
-   yolox-detection-engine/spec.md`` — "Contract mapping with documented
-   pending decoder"). Detection precision is NOT claimed as validated.
+pre/post-processing; the runtime adapter owns the session lifecycle. Post
+inference, the raw ``(1, 3549, 85)`` output is decoded into the detection
+contract by ``decode_yolox_output`` (grid/stride decode, confidence
+filtering, class-aware NMS, letterbox-inverse mapping to the original
+frame). Detection precision is NOT claimed as validated.
 """
 
 from __future__ import annotations
@@ -43,6 +35,11 @@ from app.engines.detection.contracts.exceptions import (
     DetectionInputException,
     DetectionModelNotFoundException,
     DetectionProcessingException,
+)
+from app.engines.detection.onnx.decoder import (
+    COCO_CLASSES,
+    decode_yolox_output,
+    letterbox_geometry,
 )
 
 LETTERBOX_FILL: int = 114
@@ -91,7 +88,7 @@ class YOLOXOnnxDetectionEngine(IDetectionEngine):
             execution_providers or ["CPUExecutionProvider"]
         )
         self._nms_threshold = nms_threshold
-        self._classes = list(classes) if classes else None
+        self._classes = list(classes) if classes else list(COCO_CLASSES)
         self._compute = compute_runtime
         self._uses_real_runtime = compute_runtime is None
         self._handle: Optional[str] = None
@@ -238,7 +235,7 @@ class YOLOXOnnxDetectionEngine(IDetectionEngine):
 
         started = perf_counter()
         try:
-            raw = await self._compute.infer(
+            outputs = await self._compute.infer(
                 self._handle,
                 tensor,
                 {"confidence_threshold": threshold},
@@ -247,20 +244,41 @@ class YOLOXOnnxDetectionEngine(IDetectionEngine):
             raise self._map_compute_error(exc)
         latency_ms = (perf_counter() - started) * 1000
 
+        try:
+            raw_output = outputs[0] if isinstance(outputs, (list, tuple)) else outputs
+            detected_objects, candidate_count = decode_yolox_output(
+                raw_output,
+                input_size=self._input_size,
+                frame_size=(width, height),
+                confidence_threshold=threshold,
+                nms_threshold=self._nms_threshold,
+                class_filter=input_data.class_filter,
+                max_detections=input_data.max_detections,
+                class_names=self._classes,
+            )
+        except DetectionException:
+            raise
+        except Exception as exc:  # noqa: BLE001 - wraps unexpected decode failures
+            raise DetectionProcessingException(
+                message=f"YOLOX decode failed: {exc}",
+                engine_id=self.engine_id,
+                details={"raw_shape": str(getattr(exc, "shape", None))},
+            ) from exc
+
         return DetectionOutput(
             request_id=input_data.request_id,
-            detected_objects=[],
-            total_detections=0,
+            detected_objects=detected_objects,
+            total_detections=candidate_count,
             frame_reference=input_data.frame,
             model_version=self.model_version,
             processing_time_ms=latency_ms,
             metadata={
-                "decode": "pending",
+                "decode": "decoded",
                 "model": self._model_id,
                 "confidence_threshold": threshold,
                 "decoder_note": (
-                    "YOLOX raw 1x3549x85 -> contract decoder is pending; "
-                    "real inference executed, no decoded detections yet"
+                    "YOLOX raw 1x3549x85 decoded into the detection contract; "
+                    "detection precision is not claimed as validated"
                 ),
             },
         )
@@ -272,8 +290,7 @@ class YOLOXOnnxDetectionEngine(IDetectionEngine):
         return [await self.detect(item) for item in input_data]
 
     async def get_supported_classes(self) -> List[str]:
-        # Decoding is pending, so class ids cannot be mapped to labels yet.
-        return []
+        return list(self._classes)
 
     async def set_confidence_threshold(self, threshold: float) -> None:
         if not 0.0 <= threshold <= 1.0:
@@ -348,15 +365,15 @@ def _letterbox(image: Any, target_w: int, target_h: int) -> Any:
     """Resize keeping aspect ratio and center-pad with the standard gray fill."""
     np = _get_np()
     height, width = image.shape[:2]
-    scale = min(target_w / width, target_h / height)
-    new_w = max(1, int(round(width * scale)))
-    new_h = max(1, int(round(height * scale)))
+    geometry = letterbox_geometry((width, height), (target_w, target_h))
+    new_w, new_h = geometry["new_width"], geometry["new_height"]
     resized = _resize_nearest(image, new_w, new_h)
 
     canvas = np.full((target_h, target_w, 3), LETTERBOX_FILL, dtype=np.uint8)
-    x0 = (target_w - new_w) // 2
-    y0 = (target_h - new_h) // 2
-    canvas[y0 : y0 + new_h, x0 : x0 + new_w] = resized
+    canvas[
+        geometry["pad_y"] : geometry["pad_y"] + new_h,
+        geometry["pad_x"] : geometry["pad_x"] + new_w,
+    ] = resized
     return canvas
 
 

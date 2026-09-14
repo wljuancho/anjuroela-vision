@@ -4,8 +4,9 @@ Runs only when ``onnxruntime`` is installed (``pytest.importorskip``) and the
 model file is present at ``benchmarks/models/yolox_nano.onnx`` (read-only; no
 downloads, no network). The suite proved the real adapter can load the graph,
 run inference producing the documented 1x3549x85 raw output, reuse the
-session, validate providers, default to CPU, and never claim a GPU that is
-not actually used.
+session, validate providers, default to CPU, never claim a GPU that is not
+actually used, and decode the real raw output into structurally valid
+``DetectedObject`` entries (no precision claims, no metric comparisons).
 """
 
 from __future__ import annotations
@@ -22,6 +23,7 @@ from app.adapters.compute.onnx_runtime_adapter import (
     UnknownModelHandleError,
     OnnxRuntimeComputeRuntimeAdapter,
 )
+from app.engines.detection.onnx import COCO_CLASSES, decode_yolox_output
 
 ort = pytest.importorskip("onnxruntime")
 
@@ -111,3 +113,30 @@ class TestProviderValidation:
         )
         with pytest.raises(ProviderUnavailableError):
             adapter.load_model_sync("bad", str(MODEL_PATH))
+
+
+class TestDecode:
+    async def test_real_inference_decodes_to_contract_detections(self) -> None:
+        adapter = OnnxRuntimeComputeRuntimeAdapter()
+        handle = adapter.load_model_sync("yolox-nano", str(MODEL_PATH))
+        outputs = await adapter.infer(handle, _input_tensor())
+        objects, candidate_count = decode_yolox_output(
+            outputs[0],
+            input_size=(416, 416),
+            frame_size=(416, 416),
+            confidence_threshold=0.5,
+            nms_threshold=0.4,
+            max_detections=100,
+        )
+        assert 0 <= candidate_count <= 3549
+        assert isinstance(objects, list)
+        for obj in objects:
+            assert 0 <= obj.class_id < len(COCO_CLASSES)
+            assert obj.class_name == COCO_CLASSES[obj.class_id]
+            assert 0.0 <= obj.confidence <= 1.0
+            x, y, w, h = obj.bounding_box
+            assert len(obj.bounding_box) == 4
+            assert x >= 0.0 and y >= 0.0
+            assert w > 0.0 and h > 0.0
+            assert x + w <= 416.0 + 1e-6
+            assert y + h <= 416.0 + 1e-6
