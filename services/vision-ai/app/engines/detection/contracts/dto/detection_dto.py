@@ -13,16 +13,19 @@ from ....shared.dto import EngineInput, EngineOutput, DetectedObject, FrameRefer
 @dataclass(frozen=True)
 class DetectionInput(EngineInput):
     """Input data for detection operations.
-    
+
     Attributes:
         frame: Reference to the frame to analyze
+        frame_data: Optional raw frame pixel bytes (additive); required by real
+            engines that perform actual inference
         confidence_threshold: Minimum confidence for detections
         class_filter: Optional filter for specific object classes
         max_detections: Maximum number of detections to return
         region_of_interest: Optional bounding box to limit detection area
     """
-    
+
     frame: FrameReference = field(default_factory=FrameReference)
+    frame_data: Optional[bytes] = None
     confidence_threshold: float = 0.5
     class_filter: Optional[List[str]] = None
     max_detections: int = 100

@@ -71,8 +71,9 @@ def main() -> None:
     # 5.3 Candidata de embedding ligera documentada.
     results["environment"].setdefault("candidate_additions", []).append(
         "mobilenet-v3-large: candidata adicional documentada (task 5.3), claramente "
-        "mas ligera que CLIP ViT-B/32 (151MB) y DINOv2 ViT-S/14 (43MB); 1280-dim "
-        "(reducible a 512); Apache-2.0; idonea para CPU/edge y ONNX->TFLite/LiteRT."
+        "mas ligera que CLIP ViT-B/32 (151MB) y DINOv2 ViT-S/14 (82.63MB reales en "
+        "ONNX); 1280-dim (reducible a 512); Apache-2.0; idonea para CPU/edge y "
+        "ONNX->TFLite/LiteRT."
     )
 
     # Detectar candidatos sin medicion (pendientes de adquisicion) para observaciones.

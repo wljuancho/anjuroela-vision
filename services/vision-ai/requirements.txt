@@ -10,3 +10,4 @@ pyzbar>=0.1.9
 redis>=4.6.0
 minio>=7.1.15
 python-multipart>=0.0.6
+onnxruntime>=1.19.0

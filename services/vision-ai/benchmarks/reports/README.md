@@ -4,7 +4,7 @@
 > Este informe compara candidatos en hardware de desarrollo (i5-1135G7, 8 GB RAM, Iris Xe).
 > No representa precisión ni desempeño de producción y **no proclama ganador definitivo**.
 
-- Generado: `2026-09-13T01:44:05.676291+00:00`
+- Generado: `2026-09-14T01:26:33.705865+00:00`
 - Python: `3.14.5` · ONNX Runtime: `1.29.0`
 - CPU: `Intel64 Family 6 Model 140 Stepping 1, GenuineIntel` · RAM total: `7991 MB`
 - Plataforma: `Windows-11-10.0.26200-SP0`
@@ -19,11 +19,16 @@
 
 ## Detectores
 
-_sin datos_
+| modelo | tamano_mb | ram_pico_mb | load_ms | p50_ms | p95_ms | fps | cpu_percent | ep | licencia | observaciones |
+|---|---|---|---|---|---|---|---|---|---|---|
+| yolox-nano | 3.49 | 87.86 | 111.04 | 53.86 | 152.80 | 15.65 | 363.41 | CPUExecutionProvider | Apache-2.0 | permitido |
+| pp-picodet | 3.85 | 90.28 | 1105.96 | 62.72 | 76.25 | 15.34 | 361.21 | CPUExecutionProvider | Apache-2.0 | permitido |
 
 ## Embedders
 
-_sin datos_
+| modelo | tamano_mb | dims | ram_pico_mb | p50_ms | p95_ms | fps | cpu_percent | ep | licencia | observaciones |
+|---|---|---|---|---|---|---|---|---|---|---|
+| dino-v2-vits14 | 82.63 | 384 | 170.67 | 288.29 | 469.18 | 3.28 | 377.82 | CPUExecutionProvider | Apache-2.0 | None |
 
 ## Vector Search (simulada, proceso/CPU)
 
@@ -31,12 +36,22 @@ _sin datos_
 |---|---|---|---|---|---|---|---|
 | catalogo-5000x1-dot | 5000 | 1 | 5 | dot | 2.02 | 46.15 | baseline exacta NumPy en proceso, sin servidor vectorial |
 | catalogo-5000x1-dot | 5000 | 1 | 5 | dot | 1.07 | 46.31 | baseline exacta NumPy en proceso, sin servidor vectorial |
+| catalogo-5000x1-dot | 5000 | 1 | 5 | dot | 2.26 | 46.17 | baseline exacta NumPy en proceso, sin servidor vectorial |
+| catalogo-5000x1-dot | 5000 | 1 | 5 | dot | 2.64 | 45.90 | baseline exacta NumPy en proceso, sin servidor vectorial |
 | catalogo-5000x5-dot | 5000 | 5 | 5 | dot | 7.71 | 52.07 | baseline exacta NumPy en proceso, sin servidor vectorial |
 | catalogo-5000x5-dot | 5000 | 5 | 5 | dot | 4.11 | 52.13 | baseline exacta NumPy en proceso, sin servidor vectorial |
+| catalogo-5000x5-dot | 5000 | 5 | 5 | dot | 6.04 | 51.73 | baseline exacta NumPy en proceso, sin servidor vectorial |
+| catalogo-5000x5-dot | 5000 | 5 | 5 | dot | 10.12 | 51.82 | baseline exacta NumPy en proceso, sin servidor vectorial |
 | catalogo-5000x1-cosine | 5000 | 1 | 5 | cosine | 31.72 | 61.85 | baseline exacta NumPy en proceso, sin servidor vectorial |
 | catalogo-5000x1-cosine | 5000 | 1 | 5 | cosine | 16.99 | 61.93 | baseline exacta NumPy en proceso, sin servidor vectorial |
+| catalogo-5000x1-cosine | 5000 | 1 | 5 | cosine | 94.26 | 61.52 | baseline exacta NumPy en proceso, sin servidor vectorial |
+| catalogo-5000x1-cosine | 5000 | 1 | 5 | cosine | 45.74 | 61.60 | baseline exacta NumPy en proceso, sin servidor vectorial |
 | catalogo-5000x5-cosine | 5000 | 5 | 5 | cosine | 74.19 | 61.95 | baseline exacta NumPy en proceso, sin servidor vectorial |
 | catalogo-5000x5-cosine | 5000 | 5 | 5 | cosine | 20.68 | 61.93 | baseline exacta NumPy en proceso, sin servidor vectorial |
+| catalogo-5000x5-cosine | 5000 | 5 | 5 | cosine | 74.73 | 61.73 | baseline exacta NumPy en proceso, sin servidor vectorial |
+| catalogo-5000x5-cosine | 5000 | 5 | 5 | cosine | 59.65 | 61.60 | baseline exacta NumPy en proceso, sin servidor vectorial |
+| catalogo-25000x1-dot | 25000 | 1 | 5 | dot | 9.65 | 100.56 | baseline exacta NumPy en proceso, sin servidor vectorial |
+| catalogo-25000x1-cosine | 25000 | 1 | 5 | cosine | 177.03 | 149.40 | baseline exacta NumPy en proceso, sin servidor vectorial |
 
 ## Observaciones / Desviaciones de protocolo
 
@@ -47,6 +62,22 @@ _sin datos_
 - Fase 3 completada: modelos ONNX de estado A YOLOX-Nano, PP-PicoDet-S-320 y DINOv2 ViT-S/14 adquiridos, con integridad registrada en models/provenance.yaml y validacion del grafo en reports/model_validation.md.
 - Detectores adquiridos pero SIN medicion ejecutada (task 4.2 pendiente): yolox-nano, pp-picodet. rtmdet-tiny pendiente de adquisicion: requiere conversion con PyTorch + MMDeploy (fuera del alcance de este venv).
 - Referencia AGPL (YOLOv8n) NO descargada en esta fase: existe ONNX directo en ultralytics/assets, pero por alcance (solo estado A) y licencia la decision de adquirirla para 4.3 queda diferida.
+- Detector rtmdet-tiny: modelo ONNX no presente en C:\Users\juana\Documents\angel-vision\services\vision-ai\benchmarks\models\rtmdet_tiny.onnx. Medicion omitida; pendiente de adquisicion de pesos.
+- Detector pp-picodet: salidas ONNX sin decode/NMS (postprocesado no implementado en el harness); tiempo = inferencia RAW ONNX.
+- Embedder clip-vit-b32: modelo ONNX no presente en C:\Users\juana\Documents\angel-vision\services\vision-ai\benchmarks\models\clip_vit_b32.onnx. Medicion omitida; pendiente de adquisicion de pesos.
+- Embedder mobilenet-v3-large: modelo ONNX no presente en C:\Users\juana\Documents\angel-vision\services\vision-ai\benchmarks\models\mobilenet_v3_large.onnx. Medicion omitida; pendiente de adquisicion de pesos.
+- Escenario opcional de 25.000 vectores NO ejecutado (fuera del minimo exigido).
+- Escenario opcional habilitado: catalogo de 25.000 vectores.
+- OpenVINO Execution Provider NO disponible en este entorno (providers disponibles: AzureExecutionProvider, CPUExecutionProvider). Se usa fallback CPU de ONNX Runtime garantizado; la no viabilidad queda documentada sin descartar ningun candidato.
+- Detectores sin medicion ejecutada (pendientes de adquisicion de pesos ONNX): rtmdet-tiny. El harness esta listo para ejecutarlos al disponer de los modelos (scripts/run_detectors.py).
+- Embedder clip-vit-b32: modelo ONNX no presente en C:\Users\juana\Documents\angel-vision\services\vision-ai\benchmarks\models\clip_vit_b32.onnx. Medicion omitida; pendiente de adquisicion de pesos.
+- Embedder mobilenet-v3-large: modelo ONNX no presente en C:\Users\juana\Documents\angel-vision\services\vision-ai\benchmarks\models\mobilenet_v3_large.onnx. Medicion omitida; pendiente de adquisicion de pesos.
+- OpenVINO Execution Provider NO disponible en este entorno (providers disponibles: AzureExecutionProvider, CPUExecutionProvider). Se usa fallback CPU de ONNX Runtime garantizado; la no viabilidad queda documentada sin descartar ningun candidato.
+- Detectores sin medicion ejecutada (pendientes de adquisicion de pesos ONNX): rtmdet-tiny. El harness esta listo para ejecutarlos al disponer de los modelos (scripts/run_detectors.py).
+- Detector rtmdet-tiny: modelo ONNX no presente en C:\Users\juana\Documents\angel-vision\services\vision-ai\benchmarks\models\rtmdet_tiny.onnx. Medicion omitida; pendiente de adquisicion de pesos.
+- Detector pp-picodet: salidas ONNX sin decode/NMS (postprocesado no implementado en el harness); tiempo = inferencia RAW ONNX.
+- OpenVINO Execution Provider NO disponible en este entorno (providers disponibles: AzureExecutionProvider, CPUExecutionProvider). Se usa fallback CPU de ONNX Runtime garantizado; la no viabilidad queda documentada sin descartar ningun candidato.
+- Detectores sin medicion ejecutada (pendientes de adquisicion de pesos ONNX): rtmdet-tiny. El harness esta listo para ejecutarlos al disponer de los modelos (scripts/run_detectors.py).
 
 ## Licencias por candidato
 

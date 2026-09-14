@@ -15,6 +15,7 @@ are implemented.
 
 from __future__ import annotations
 
+import warnings
 from typing import Any, Optional
 
 from config.settings import VisionAISettings
@@ -23,6 +24,7 @@ from app.application.use_cases.analyze_video import AnalyzeVideoUseCaseImpl
 from app.application.use_cases.interfaces import AnalyzeVideoUseCase
 from app.engines.detection import IDetectionEngine
 from app.engines.detection.headless import HeadlessDetectionEngine
+from app.engines.detection.onnx import YOLOXOnnxDetectionEngine
 from app.engines.recognition import IRecognitionEngine
 from app.pipelines.builder import PipelineBuilder, PipelineDefinition
 from app.pipelines.manager import PipelineManager
@@ -71,10 +73,11 @@ class CompositionRoot:
         )
 
     def _register_engines(self) -> None:
+        detection_engine = self._resolve_detection_engine()
         self.register_engine(
             "detection",
-            "headless-detector-1",
-            HeadlessDetectionEngine(),
+            detection_engine.engine_id,
+            detection_engine,
             IDetectionEngine,
         )
         if self._recognition_engine is not None:
@@ -84,6 +87,35 @@ class CompositionRoot:
                 self._recognition_engine,
                 IRecognitionEngine,
             )
+
+    def _resolve_detection_engine(self) -> Any:
+        """Return the active detection engine, falling back to headless.
+
+        When ``compute.runtime`` is ``onnx`` the real YOLOX engine is built
+        eagerly (loading its session at wiring time). If loading fails
+        (missing model, invalid provider, or ``onnxruntime`` not installed)
+        the headless engine stays as the default, so the analyze pipeline
+        never breaks. A single active detection engine is registered.
+        """
+        compute = self.settings.compute
+        if compute.runtime == "onnx":
+            engine = YOLOXOnnxDetectionEngine(
+                model_id=compute.model_name,
+                model_path=compute.model_path,
+                input_size=tuple(compute.input_size),
+                execution_providers=list(compute.execution_providers),
+                confidence_threshold=compute.confidence_threshold,
+                nms_threshold=compute.nms_threshold,
+            )
+            if engine.ready:
+                return engine
+            warnings.warn(
+                f"ONNX detection runtime could not load model "
+                f"'{compute.model_path}': {engine.load_error}. "
+                "Falling back to the headless detection engine.",
+                stacklevel=2,
+            )
+        return HeadlessDetectionEngine()
 
     def _register_pipelines(self) -> None:
         self.container.register(PipelineRegistry, lambda c: PipelineRegistry())

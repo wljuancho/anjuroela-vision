@@ -25,7 +25,7 @@ from benchlib.runner import (  # noqa: E402
     save,
 )
 
-INPUT_RESOLUTION = 640
+DEFAULT_INPUT_RESOLUTION = 640  # usado solo si el candidato no declara input_size
 WARMUP = int(sys.argv[sys.argv.index("--warmup") + 1]) if "--warmup" in sys.argv else 3
 REPETITIONS = int(sys.argv[sys.argv.index("--repetitions") + 1]) if "--repetitions" in sys.argv else 30
 
@@ -43,8 +43,8 @@ def _results():
     return load_results()
 
 
-def load_preprocess(image: Image.Image) -> np.ndarray:
-    img = image.convert("RGB").resize((INPUT_RESOLUTION, INPUT_RESOLUTION))
+def load_preprocess(image: Image.Image, resolution: int) -> np.ndarray:
+    img = image.convert("RGB").resize((resolution, resolution))
     arr = np.asarray(img, dtype=np.float32) / 255.0
     # NCHW
     arr = arr.transpose(2, 0, 1)[None]
@@ -92,33 +92,38 @@ def run_candidate(name: str, meta: dict) -> None:
         save(results)
         return
 
-    run_metrics = {"load_ms": round(load_ms, 3)}
+    in_size = int(meta.get("input_size", DEFAULT_INPUT_RESOLUTION))
+    run_metrics = {}
     images = list_images()
     if not images:
         return
 
     # Precalcular un lote fijo: una imagen.
     sample_img = Image.open(images[0])
-    sample_tensor = load_preprocess(sample_img)
+    sample_tensor = load_preprocess(sample_img, in_size)
 
     def infer() -> None:
         session_load.run(None, {session_load.get_inputs()[0].name: sample_tensor})
 
     timed_metrics = measure_times(infer, warmup=WARMUP, repetitions=REPETITIONS)
+    timed_metrics["load_ms"] = round(load_ms, 3)
     run_metrics.update(timed_metrics)
-    run_metrics.pop("load_ms", None)
 
     ram = peak_ram_and_cpu(infer)
     run_metrics.update(ram)
 
     size_mb = model_path.stat().st_size / (1024 * 1024) if model_path.exists() else 0.0
 
+    input_shapes = [list(i.shape) for i in session_load.get_inputs()]
+    output_shapes = [list(o.shape) for o in session_load.get_outputs()]
     tag = "solo-benchmark — prohibido en producción" if meta.get("only_benchmark_reference") else ""
     run = {
         "candidate": name,
         "format": "ONNX",
         "size_mb": round(size_mb, 2),
-        "input_resolution": f"{INPUT_RESOLUTION}x{INPUT_RESOLUTION}",
+        "input_resolution": f"{in_size}x{in_size}",
+        "input_shape": input_shapes,
+        "output_shape": output_shapes,
         "execution_provider": ep,
         "metrics": run_metrics,
         "tag": tag or None,
@@ -127,6 +132,12 @@ def run_candidate(name: str, meta: dict) -> None:
     add_run(results, "detectors", run)
     if tag:
         add_observation(results, f"Detector {name}: {tag} (AGPL-3.0, solo referencia).")
+    if meta.get("raw_onnx_inference_only"):
+        add_observation(
+            results,
+            f"Detector {name}: salidas ONNX sin decode/NMS (postprocesado no implementado "
+            "en el harness); tiempo = inferencia RAW ONNX.",
+        )
     save(results)
     print(f"   p50={run_metrics['p50_ms']}ms p95={run_metrics['p95_ms']}ms "
           f"fps={run_metrics['fps']} ram={run_metrics['peak_ram_mb']}MB")

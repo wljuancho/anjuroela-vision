@@ -5,7 +5,7 @@ Exception hierarchy for detection engine errors.
 
 from typing import Any, Dict, Optional
 
-from ....shared.exceptions import EngineException, EngineProcessingException
+from ....shared.exceptions import EngineException
 
 
 class DetectionException(EngineException):
@@ -70,7 +70,7 @@ class DetectionInputException(DetectionException):
         )
 
 
-class DetectionProcessingException(EngineProcessingException):
+class DetectionProcessingException(DetectionException):
     """Raised when detection processing fails.
     
     This exception indicates that an error occurred during

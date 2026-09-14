@@ -87,16 +87,39 @@ def run_candidate(name: str, meta: dict) -> None:
         session.run(None, {iname: tensor})
 
     timed_metrics = measure_times(infer, warmup=WARMUP, repetitions=REPETITIONS)
+    timed_metrics["load_ms"] = round(load_ms, 3)
     ram = peak_ram_and_cpu(infer)
     timed_metrics.update(ram)
 
-    # Dimensión de salida.
+    # Validación de la salida del embedding (dims esperadas + finitud).
+    expected_dim = int(meta.get("embedding_dim", 0))
     odim = 0
+    valid = None
+    output_shape = None
     try:
-        out = session.run(None, {iname: tensor})[0]
-        odim = int(np.asarray(out).shape[-1])
-    except Exception:  # pragma: no cover
-        odim = int(meta.get("embedding_dim", 0))
+        out = np.asarray(session.run(None, {iname: tensor})[0])
+        output_shape = list(out.shape)
+        odim = int(out.shape[-1])
+        valid = bool(
+            out.shape[0] == 1
+            and odim == expected_dim
+            and np.all(np.isfinite(out))
+            and out.size > 0
+        )
+        if not valid:
+            add_observation(
+                results,
+                f"Embedder {name}: salida inesperada (shape={output_shape}, "
+                f"esperada dim={expected_dim}): verificar artefacto/posprocesado.",
+            )
+    except Exception as exc:  # pragma: no cover
+        valid = False
+        add_observation(
+            results,
+            f"Embedder {name}: no pudo validarse la salida ({exc}). "
+            "Desviacion documentada.",
+        )
+        odim = expected_dim
 
     size_mb = model_path.stat().st_size / (1024 * 1024) if model_path.exists() else 0.0
     run = {
@@ -104,15 +127,18 @@ def run_candidate(name: str, meta: dict) -> None:
         "format": "ONNX",
         "size_mb": round(size_mb, 2),
         "embedding_dim": odim,
+        "output_shape": output_shape,
+        "embedding_valid": valid,
         "input_resolution": f"{in_size}x{in_size}",
+        "input_shape": [list(i.shape) for i in session.get_inputs()],
         "execution_provider": ep,
         "metrics": timed_metrics,
         "observaciones": None,
     }
     add_run(results, "embedders", run)
     save(results)
-    print(f"   dim={odim} p50={timed_metrics['p50_ms']}ms p95={timed_metrics['p95_ms']}ms "
-          f"ram={timed_metrics['peak_ram_mb']}MB")
+    print(f"   dim={odim} valid={valid} p50={timed_metrics['p50_ms']}ms "
+          f"p95={timed_metrics['p95_ms']}ms ram={timed_metrics['peak_ram_mb']}MB")
 
 
 def main() -> None:

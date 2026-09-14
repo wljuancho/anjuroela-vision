@@ -55,6 +55,7 @@ DETECTORS = {
         "size_mb": 3.85,
         "format": "ONNX",
         "input_size": 320,
+        "raw_onnx_inference_only": True,
         "classes": ["paca", "unidad"],
     },
     "yolov8n-agpl-reference": {

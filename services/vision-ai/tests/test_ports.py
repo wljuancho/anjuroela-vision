@@ -10,13 +10,18 @@ from __future__ import annotations
 
 import inspect
 import re
+import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 
 import shared.ports as ports
 
 pytestmark = pytest.mark.unit
+
+# Root folder holding `shared`, so `python -c "import shared.ports"` works.
+PROJECT_SRC = Path(__file__).resolve().parents[1]
 
 # Concrete backend libraries that must never be imported by the ports module.
 CONCRETE_BACKENDS = (
@@ -86,5 +91,28 @@ def test_ports_namespace_has_no_concrete_backend_references() -> None:
 
 
 def test_importing_ports_does_not_load_concrete_backends() -> None:
-    loaded = {name for name in sys.modules if name.partition(".")[0] in CONCRETE_BACKENDS}
-    assert not loaded, f"importing shared.ports pulled in {sorted(loaded)}"
+    """The ports module stays implementation-free in a clean interpreter.
+
+    This is checked in an isolated subprocess because the production venv
+    legitimately hosts ``onnxruntime``/``numpy`` for the real compute runtime
+    tests; a process-wide ``sys.modules`` assertion in the test runner would
+    be polluted by integration and unit tests that exercise them.
+    """
+    probe = (
+        "import sys; "
+        "import shared.ports; "
+        "backends = %r; "
+        "imported = {name.partition('.')[0] for name in sys.modules}; "
+        "print(sorted(imported & set(backends)))"
+    ) % (CONCRETE_BACKENDS,)
+    result = subprocess.run(
+        [sys.executable, "-c", probe],
+        cwd=str(PROJECT_SRC),
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == "[]", (
+        f"importing shared.ports pulled in {result.stdout.strip()}"
+    )
